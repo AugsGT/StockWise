@@ -1,0 +1,35 @@
+[project]
+name = "store"
+version = "0.1.0"
+description = "Supermarket inventory and procurement management system"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=1",
+    "django>=5.2,<5.3",
+    "django-ninja>=1.8,<2",
+    "lightgbm>=4.5",
+    "mcp>=2.3,<3",
+    "numpy>=2.2",
+    "psycopg[binary]>=3.3,<4",
+    "python-dotenv>=1,<2",
+    "waitress>=3",
+    "whitenoise>=6",
+]
+
+[dependency-groups]
+dev = [
+    "pyarrow>=26.0.1",
+    "pytest>=9,<10",
+    "pytest-django>=4.14,<5",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+# Tests run as the owner role because they create the test database.
+DJANGO_SETTINGS_MODULE = "config.settings_owner"
+pythonpath = ["."]
+testpaths = ["tests"]
+# collectstatic output does not exist while developing or testing.
+filterwarnings = ["ignore:No directory at:UserWarning"]
