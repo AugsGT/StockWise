@@ -1,0 +1,20 @@
+{% for field in fields %}
+  {% if field.kind == "checkbox" %}
+    <label class="check"><input type="checkbox" name="{{ field.name }}" value="on" {% if field.value %}checked{% endif %}> {{ field.label }}</label>
+  {% else %}
+    <label>{{ field.label }}{% if field.required %} *{% endif %}
+      {% if field.kind == "select" %}
+        <select name="{{ field.name }}">
+          {% for key, text in field.options %}<option value="{{ key }}" {% if key == field.value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+        </select>
+      {% elif field.kind == "number" %}
+        <input type="text" inputmode="decimal" name="{{ field.name }}" value="{{ field.value }}" {% if field.required %}required{% endif %}>
+      {% elif field.kind == "password" %}
+        <input type="password" name="{{ field.name }}" autocomplete="new-password" {% if field.required %}required{% endif %}>
+      {% else %}
+        <input type="{{ field.kind }}" name="{{ field.name }}" value="{{ field.value }}" {% if field.required %}required{% endif %}>
+      {% endif %}
+      {% if field.help %}<small>{{ field.help }}</small>{% endif %}
+    </label>
+  {% endif %}
+{% endfor %}
