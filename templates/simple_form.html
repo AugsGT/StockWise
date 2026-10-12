@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1></div></div>
+<form method="post" class="stack">
+  {% csrf_token %}
+  {% include "includes/fields.html" %}
+  <div class="actions">
+    <button>Save</button>
+    {% if back_id %}<a href="{% url back back_id %}">Cancel</a>{% else %}<a href="{% url back %}">Cancel</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Staff accounts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Staff accounts</h1><p>Who can sign in, and what their role lets them do.</p></div>
+</div>
+<table>
+  <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Active</th><th></th></tr></thead>
+  <tbody>
+  {% for item in users %}
+    <tr><td>{{ item.username }}</td><td>{{ item.get_full_name }}</td><td>{{ item.get_role_display }}</td><td>{{ item.is_active|yesno:"Yes,No" }}</td><td><a href="{% url 'user-edit' item.id %}">Edit</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>Add a staff account</h2>
+<form method="post" class="stack">{% csrf_token %}{% include "includes/fields.html" %}<button>Create account</button></form>
+{% endblock %}

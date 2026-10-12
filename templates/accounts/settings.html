@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Settings</h1><p>Business rules. The defaults are cautious assumptions: confirm them with the store owner. Every change is logged.</p></div>
+</div>
+<table class="wide">
+  <thead><tr><th>Setting</th><th>Default</th><th>Value</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td>{{ row.description }}<br><small class="muted">{{ row.key }}</small></td>
+      <td>{{ row.default }}</td>
+      <td>
+        <form method="post" class="inline">{% csrf_token %}
+          <input type="hidden" name="key" value="{{ row.key }}">
+          {% if row.kind == "bool" %}
+            <select name="value" aria-label="{{ row.description }}">
+              <option value="true" {% if row.value %}selected{% endif %}>Yes</option>
+              <option value="false" {% if not row.value %}selected{% endif %}>No</option>
+            </select>
+          {% else %}
+            <input name="value" value="{{ row.value }}" aria-label="{{ row.description }}">
+          {% endif %}
+          <button>Save</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
