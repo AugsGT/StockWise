@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'product-list' %}">← All products</a>
+<div class="page-head">
+  <div><h1>{{ product.name }}</h1><p>{{ product.sku }} · {{ product.status|badge }}</p></div>
+  <div class="actions">
+  {% if "reports.view" in user.perms_list %}<a class="button secondary" href="{% url 'analytics' %}?question=buy_history&amp;product={{ product.id }}">Cost history</a>
+  <a class="button secondary" href="{% url 'analytics' %}?question=basket_pairs&amp;product={{ product.id }}">Bought together</a>{% endif %}
+  {% if "assistant.use" in user.perms_list %}<a class="button secondary" href="{% url 'product-shortage' product.id %}">Investigate stock</a>{% endif %}
+  {% if "catalog.manage" in user.perms_list %}<a class="button" href="{% url 'product-edit' product.id %}">Edit product</a>{% endif %}
+  </div>
+</div>
+<dl>
+  <dt>Category</dt><dd>{{ product.category }}</dd>
+  <dt>Brand</dt><dd>{{ product.brand|default:"None" }}</dd>
+  <dt>Unit</dt><dd>{{ product.unit }}</dd>
+  <dt>Tax</dt><dd>{{ product.tax_rate }}</dd>
+  <dt>Selling price</dt><dd>{{ product.sell_price }}</dd>
+  {% if stock %}
+  <dt>Default cost</dt><dd>{{ product.default_cost }}</dd>
+  <dt>Sellable stock</dt><dd>{{ stock.available.normalize }} (expired {{ stock.expired.normalize }}, quarantined {{ stock.quarantined.normalize }})</dd>
+  <dt>Safety stock / reorder point</dt><dd>{{ product.safety_stock.normalize }} / {{ product.reorder_point.normalize }}</dd>
+  <dt>Expiry tracked</dt><dd>{{ product.tracks_expiry|yesno:"Yes,No" }}</dd>
+  <dt>Returns may be resold</dt><dd>{{ product.restock_returns|yesno:"Yes,No" }}</dd>
+  {% endif %}
+</dl>
+
+{% if "catalog.manage" in user.perms_list %}
+<form method="post" class="inline toolbar">{% csrf_token %}<input type="hidden" name="what" value="status">
+  <label>Status <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == product.status %}selected{% endif %}>{{ s|words }}</option>{% endfor %}</select></label>
+  <button>Change status</button>
+</form>
+{% endif %}
+
+<section class="card">
+<h2>Barcodes</h2>
+<ul class="list">
+{% for code in product.barcodes.all %}
+  <li>{{ code.barcode }}
+  {% if "catalog.manage" in user.perms_list %}<form method="post" class="inline" data-confirm="Remove this barcode?">{% csrf_token %}<input type="hidden" name="what" value="remove-barcode"><input type="hidden" name="barcode_id" value="{{ code.id }}"><button class="plain">Remove</button></form>{% endif %}</li>
+{% empty %}<li class="muted">No barcodes. The SKU can be scanned or typed.</li>{% endfor %}
+</ul>
+{% if "catalog.manage" in user.perms_list %}
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="barcode"><label>New barcode <input name="barcode" required></label><button>Add barcode</button></form>
+{% endif %}
+</section>
+
+{% if stock %}
+<h2>Batches with stock</h2>
+<table>
+  <thead><tr><th>Batch</th><th>Expiry</th><th>Status</th><th class="num">Quantity</th><th class="num">Unit cost</th></tr></thead>
+  <tbody>
+  {% for batch in batches %}
+    <tr><td><a href="{% url 'batch-detail' batch.id %}">{{ batch.batch_number }}</a></td><td>{{ batch.expiry_date|default:"None" }}</td><td>{{ batch.hold_status|badge }}</td><td class="num">{{ batch.qty_remaining.normalize }}</td><td class="num">{{ batch.unit_cost }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No stock.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Suppliers</h2>
+<table>
+  <thead><tr><th>Supplier</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Minimum</th><th class="num">Multiple</th><th>Preferred</th><th></th></tr></thead>
+  <tbody>
+  {% for link in links %}
+    <tr><td><a href="{% url 'supplier-detail' link.supplier_id %}">{{ link.supplier.name }}</a></td><td class="num">{{ link.unit_cost }}</td><td>{{ link.lead_time_days|default_if_none:"Supplier default" }}</td><td class="num">{{ link.min_order_qty.normalize }}</td><td class="num">{{ link.order_multiple.normalize }}</td><td>{{ link.is_preferred|yesno:"Yes,No" }}</td>
+    <td>{% if "suppliers.manage" in user.perms_list %}<form method="post" class="inline" data-confirm="Remove this supplier from the product?">{% csrf_token %}<input type="hidden" name="what" value="unlink"><input type="hidden" name="link_id" value="{{ link.id }}"><button class="plain">Remove</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No supplier linked. Reordering needs a preferred supplier.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if link_fields %}
+<h3>Add or change a supplier</h3>
+<form method="post" class="stack">{% csrf_token %}<input type="hidden" name="what" value="link">{% include "includes/fields.html" with fields=link_fields %}<button>Save supplier</button></form>
+{% endif %}
+{% endblock %}

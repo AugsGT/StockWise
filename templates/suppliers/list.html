@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Suppliers</h1><p>The companies you buy from.</p></div>
+  {% if "suppliers.manage" in user.perms_list %}<a class="button" href="{% url 'supplier-new' %}">+ New supplier</a>{% endif %}
+</div>
+<form class="inline toolbar"><label class="grow">Search by name <input name="q" value="{{ q }}"></label><button>Search</button></form>
+<table>
+  <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Lead time (days)</th><th>Active</th></tr></thead>
+  <tbody>
+  {% for s in page %}<tr><td><a href="{% url 'supplier-detail' s.id %}">{{ s.name }}</a></td><td>{{ s.contact }}</td><td>{{ s.phone }}</td><td>{{ s.default_lead_time_days|default_if_none:"-" }}</td><td>{{ s.is_active|yesno:"Yes,No" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No suppliers found.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

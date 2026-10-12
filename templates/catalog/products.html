@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Products</h1><p>Everything you sell, with its price and the stock you can sell now.</p></div>
+  {% if "catalog.manage" in user.perms_list %}<div class="actions"><a class="button secondary" href="{% url 'reference-lists' %}">Categories, units and tax</a><a class="button" href="{% url 'product-new' %}">+ New product</a></div>{% endif %}
+</div>
+<form class="inline toolbar">
+  <label class="grow">Search by name, SKU or barcode <input name="q" value="{{ q }}"></label>
+  <label>Status <select name="status"><option value="">All</option>{% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s|words }}</option>{% endfor %}</select></label>
+  <button>Search</button>
+</form>
+<table>
+  <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Status</th><th class="num">Price</th><th class="num">Available</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr><td>{{ row.product.sku }}</td><td><a href="{% url 'product-detail' row.product.id %}">{{ row.product.name }}</a></td><td>{{ row.product.category }}</td><td>{{ row.product.status|badge }}</td>
+    <td class="num">{{ row.product.sell_price }}</td><td class="num {% if row.out_of_stock %}bad{% elif row.low %}warn{% endif %}">{{ row.available.normalize }} {{ row.product.unit }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">No products found.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

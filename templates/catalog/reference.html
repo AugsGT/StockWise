@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Categories, units and tax{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Categories, units and tax</h1><p>The choices offered when you add a product. Categories, units and tax rates are required.</p></div>
+  <a class="button secondary" href="{% url 'product-list' %}">Back to products</a>
+</div>
+<div class="cards">
+<section class="card">
+<h2>Categories</h2>
+<ul class="list">{% for c in categories %}<li>{{ c.name }}{% if c.parent %} <span class="muted">in {{ c.parent.name }}</span>{% endif %}</li>{% empty %}<li class="muted">None yet.</li>{% endfor %}</ul>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="kind" value="category"><label>Name <input name="name" required></label>
+  <label>Parent <select name="parent_id"><option value="">None</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label><button>Add category</button></form>
+</section>
+<section class="card">
+<h2>Brands</h2>
+<ul class="list">{% for b in brands %}<li>{{ b.name }}</li>{% empty %}<li class="muted">None yet.</li>{% endfor %}</ul>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="kind" value="brand"><label>Name <input name="name" required></label><button>Add brand</button></form>
+</section>
+<section class="card">
+<h2>Units</h2>
+<ul class="list">{% for u in units %}<li>{{ u.name }} <span class="muted">{{ u.decimal_places }} decimal places</span></li>{% empty %}<li class="muted">None yet.</li>{% endfor %}</ul>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="kind" value="unit"><label>Name <input name="name" required></label>
+  <label>Decimal places <select name="decimal_places"><option value="0">0 (whole items)</option><option value="3">3 (weighed)</option></select></label><button>Add unit</button></form>
+</section>
+<section class="card">
+<h2>Tax rates</h2>
+<ul class="list">{% for t in taxes %}<li>{{ t }}</li>{% empty %}<li class="muted">None yet.</li>{% endfor %}</ul>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="kind" value="tax_rate"><label>Name <input name="name" required></label><label>Percent <input name="percent" inputmode="decimal" required></label><button>Add tax rate</button></form>
+</section>
+</div>
+{% endblock %}
