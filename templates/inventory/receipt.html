@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ receipt.number }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'receipt-list' %}">← All deliveries</a>
+<div class="page-head"><div><h1>Delivery {{ receipt.number }}</h1><p>{{ receipt.status|badge }} · {{ receipt.kind|words }}</p></div></div>
+<dl>
+  <dt>Status</dt><dd>{{ receipt.status|badge }}</dd><dt>Type</dt><dd>{{ receipt.kind|words }}</dd><dt>Supplier</dt><dd>{{ receipt.supplier|default:"-" }}</dd>
+  <dt>Delivery reference</dt><dd>{{ receipt.supplier_ref|default:"-" }}</dd><dt>Received</dt><dd>{{ receipt.received_at }} by {{ receipt.received_by.username }}</dd>
+  {% if receipt.purchase_order %}<dt>Order</dt><dd><a href="{% url 'order-detail' receipt.purchase_order_id %}">{{ receipt.purchase_order.number }}</a></dd>{% endif %}
+  {% if receipt.note %}<dt>Note</dt><dd>{{ receipt.note }}</dd>{% endif %}
+  {% if receipt.reversed_at %}<dt>Reversed</dt><dd>{{ receipt.reversed_at }} by {{ receipt.reversed_by.username }}: {{ receipt.reverse_reason }}</dd>{% endif %}
+</dl>
+<table>
+  <thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th class="num">Quantity</th><th class="num">Unit cost</th></tr></thead>
+  <tbody>
+  {% for line in lines %}<tr><td>{{ line.product.name }}</td><td><a href="{% url 'batch-detail' line.batch.id %}">{{ line.batch_number }}</a></td><td>{{ line.expiry_date|default:"None" }}</td><td class="num">{{ line.qty.normalize }} {{ line.product.unit }}</td><td class="num">{{ line.unit_cost }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if receipt.status == "POSTED" and "receipt.reverse" in user.perms_list %}
+<h2>Reverse this receipt</h2>
+<p class="muted">Only possible while none of its stock has moved in any way.</p>
+<form method="post" class="inline" data-confirm="Reverse the whole receipt?">{% csrf_token %}<label>Reason <input name="reason" required></label><button class="danger">Reverse receipt</button></form>
+{% endif %}
+{% endblock %}

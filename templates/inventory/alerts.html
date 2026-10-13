@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Expiry warnings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Expiry warnings</h1><p>Decide what to do with stock close to its expiry date. A decision only records your intention; to remove stock, record wastage on the batch page. Expired stock is never sold.</p></div>
+  <a class="button secondary" href="{% url 'expiring' %}">All expiring stock</a>
+</div>
+<nav class="tabs" aria-label="Warnings"><a href="?status=OPEN" {% if status == "OPEN" %}aria-current="page"{% endif %}>Open</a><a href="?status=CLOSED" {% if status == "CLOSED" %}aria-current="page"{% endif %}>Closed</a></nav>
+{% if "expiry.manage" in user.perms_list %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="check"><button>Run expiry check now</button></form>{% endif %}
+<table class="wide">
+  <thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th class="num">Days left</th><th class="num">Quantity</th><th>Risk</th><th>{% if status == "OPEN" %}Decision{% else %}Outcome{% endif %}</th></tr></thead>
+  <tbody>
+  {% for a in page %}<tr><td>{{ a.batch.product.name }}</td><td><a href="{% url 'batch-detail' a.batch_id %}">{{ a.batch.batch_number }}</a></td><td>{{ a.batch.expiry_date }}</td><td class="num {% if a.days_left < 0 %}bad{% endif %}">{{ a.days_left }}</td><td class="num">{{ a.batch.qty_remaining.normalize }}</td><td>{{ a.risk_level|badge }}</td>
+    <td>{% if a.status == "OPEN" and "expiry.manage" in user.perms_list %}
+      <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="alert_id" value="{{ a.id }}">
+        <select name="decision" aria-label="Decision">{% for d in decisions %}<option value="{{ d }}">{{ d|words }}</option>{% endfor %}</select>
+        <input name="note" placeholder="Note" aria-label="Note"><button>Close</button></form>
+      {% else %}{{ a.decision|default:"-"|words }} {{ a.note }} {{ a.decided_by.username|default:"" }}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No {{ status|lower }} alerts.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

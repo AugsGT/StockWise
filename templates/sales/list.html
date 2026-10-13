@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Past sales{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Past sales and returns</h1><p>Find a receipt to print it again, record a return or cancel a sale.</p></div>
+</div>
+<form class="inline toolbar">
+  <label>Receipt number <input name="q" value="{{ q }}"></label>
+  <label>Date <input type="date" name="date" value="{{ dates.date }}"></label>
+  <label>From <input type="date" name="from" value="{{ dates.from }}"></label>
+  <label>To <input type="date" name="to" value="{{ dates.to }}"></label>
+  {% if product %}<input type="hidden" name="product" value="{{ product.id }}">{% endif %}
+  <button>Search</button>
+</form>
+{% if product %}<p>Sales containing <strong>{{ product.name }}</strong>, including cancelled ones. <a href="{% url 'sale-list' %}">Show all sales</a></p>{% endif %}
+<table>
+  <thead><tr><th>Receipt</th><th>Sold</th><th>Cashier</th><th>Status</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for s in page %}<tr><td><a href="{% url 'sale-detail' s.id %}">{{ s.receipt_number }}</a></td><td>{{ s.sold_at }}</td><td>{{ s.cashier.username }}</td><td>{{ s.status|badge }}</td><td class="num">{{ s.grand_total }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No sales found.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

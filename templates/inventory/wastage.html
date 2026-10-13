@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Wastage{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Wastage</h1><p>Stock lost or thrown away. To record a loss, open the batch from <a href="{% url 'batch-list' %}">Batches</a>.</p></div>
+</div>
+<table class="wide">
+  <thead><tr><th>Date</th><th>Product</th><th>Batch</th><th>Reason</th><th class="num">Quantity</th><th class="num">Cost value</th><th>Recorded by</th><th>Approved by</th><th>Notes</th></tr></thead>
+  <tbody>
+  {% for w in page %}<tr><td>{{ w.business_date }}</td><td>{{ w.batch.product.name }}</td><td><a href="{% url 'batch-detail' w.batch_id %}">{{ w.batch.batch_number }}</a></td><td>{{ w.reason_code|words }}</td><td class="num">{{ w.qty.normalize }}</td><td class="num">{{ w.value }}</td><td>{{ w.recorded_by.username }}</td><td>{{ w.approved_by.username|default:"-" }}</td><td>{{ w.notes }}</td></tr>
+  {% empty %}<tr><td colspan="9" class="muted">No losses recorded.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

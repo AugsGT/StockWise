@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Expiring stock{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Expiring stock</h1><p>Stock that has expired or will soon.</p></div>
+  <a class="button secondary" href="{% url 'expiry-alerts' %}">Expiry warnings</a>
+</div>
+<form class="inline toolbar"><label>Within days <input name="days" value="{{ days }}" inputmode="numeric" size="5"></label><button>Show</button></form>
+<p>Value at cost: {{ total|floatformat:2 }}. "Unlikely to sell" is an estimate from expected demand.</p>
+<table class="wide">
+  <thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th>Status</th><th class="num">Quantity</th><th class="num">Value</th><th class="num">Unlikely to sell</th><th>Risk</th><th>Based on</th></tr></thead>
+  <tbody>
+  {% for b in batches %}<tr><td>{{ b.product.name }}</td><td><a href="{% url 'batch-detail' b.id %}">{{ b.batch_number }}</a></td><td>{{ b.expiry_date }}</td><td>{{ b.hold_status|badge }}</td><td class="num">{{ b.qty_remaining.normalize }}</td><td class="num">{{ b.value|floatformat:2 }}</td>
+    {% if b.risk %}<td class="num">{{ b.risk.excess|default_if_none:"?" }}</td><td>{{ b.risk.level|badge }}</td><td>{{ b.risk.source|words }}</td>{% else %}<td class="num">-</td><td colspan="2">Not sellable (expired or held)</td>{% endif %}</tr>
+  {% empty %}<tr><td colspan="9" class="muted">Nothing expires in this period.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}
