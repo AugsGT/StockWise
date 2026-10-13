@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Batches{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Batches</h1><p>Each delivery of a product is tracked separately, with its own expiry date.</p></div>
+  {% if show_empty %}<a class="button secondary" href="?">Hide empty batches</a>{% else %}<a class="button secondary" href="?empty=1">Include empty batches</a>{% endif %}
+</div>
+<table>
+  <thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th>Received</th><th>Supplier</th><th>Status</th><th class="num">Quantity</th></tr></thead>
+  <tbody>
+  {% for b in page %}<tr><td>{{ b.product.name }}</td><td><a href="{% url 'batch-detail' b.id %}">{{ b.batch_number }}</a></td><td>{{ b.expiry_date|default:"None" }}</td><td>{{ b.received_at|date:"Y-m-d" }}</td><td>{{ b.supplier|default:"-" }}</td><td>{{ b.hold_status|badge }}</td><td class="num">{{ b.qty_remaining.normalize }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No batches. Receive goods to create them.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

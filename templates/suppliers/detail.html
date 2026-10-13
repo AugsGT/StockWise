@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ supplier.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'supplier-list' %}">← All suppliers</a>
+<div class="page-head"><div><h1>{{ supplier.name }}</h1><p>Contact details and the products this supplier provides.</p></div></div>
+<dl>
+  <dt>Contact</dt><dd>{{ supplier.contact|default:"-" }}</dd><dt>Phone</dt><dd>{{ supplier.phone|default:"-" }}</dd>
+  <dt>Email</dt><dd>{{ supplier.email|default:"-" }}</dd><dt>Address</dt><dd>{{ supplier.address|default:"-" }}</dd>
+  <dt>Tax ID</dt><dd>{{ supplier.tax_id|default:"-" }}</dd><dt>Default lead time</dt><dd>{{ supplier.default_lead_time_days|default_if_none:"-" }}</dd>
+  <dt>Active</dt><dd>{{ supplier.is_active|yesno:"Yes,No" }}</dd>
+</dl>
+{% if "suppliers.manage" in user.perms_list %}<p class="actions"><a class="button" href="{% url 'supplier-edit' supplier.id %}">Edit supplier</a>
+{% if "po.manage" in user.perms_list %}<a class="button secondary" href="{% url 'order-new' %}?supplier={{ supplier.id }}">New purchase order</a>{% endif %}</p>{% endif %}
+
+<h2>Products supplied</h2>
+<table><thead><tr><th>Product</th><th>Their code</th><th class="num">Unit cost</th><th>Preferred</th></tr></thead><tbody>
+{% for l in links %}<tr><td><a href="{% url 'product-detail' l.product_id %}">{{ l.product.name }}</a></td><td>{{ l.supplier_sku }}</td><td class="num">{{ l.unit_cost }}</td><td>{{ l.is_preferred|yesno:"Yes,No" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No products linked. Link them from a product page.</td></tr>{% endfor %}
+</tbody></table>
+
+{% if metrics %}
+<h2>Delivery record, last {{ metrics.period_days }} days</h2>
+{% if metrics.enough_data %}
+<dl>
+  <dt>Completed orders</dt><dd>{{ metrics.completed_orders }}</dd>
+  <dt>Average delivery time</dt><dd>{{ metrics.average_delivery_days|default_if_none:"-" }} days</dd>
+  <dt>Share delivered late</dt><dd>{% if metrics.delayed_share is not None %}{% widthratio metrics.delayed_share 1 100 %}%{% else %}-{% endif %}</dd>
+  <dt>Average fill rate per line</dt><dd>{% if metrics.fill_rate is not None %}{% widthratio metrics.fill_rate 1 100 %}%{% else %}-{% endif %}</dd>
+</dl>
+{% else %}
+<p>Insufficient data: {{ metrics.completed_orders }} of {{ metrics.orders_needed }} completed orders needed.</p>
+{% endif %}
+{% if metrics.price_changes %}
+<h3>Price changes</h3>
+<table><thead><tr><th>Product</th><th class="num">Previous</th><th class="num">Latest</th></tr></thead><tbody>
+{% for row in metrics.price_changes %}<tr><td>{{ row.product.name }}</td><td class="num">{{ row.previous }}</td><td class="num">{{ row.latest }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+<h2>Overdue deliveries</h2>
+<ul class="list">{% for o in overdue %}<li><a href="{% url 'order-detail' o.id %}">{{ o.number }}</a>, expected {{ o.expected_date }}</li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul>
+<h2>Recent purchase orders</h2>
+<ul class="list">{% for o in orders %}<li><a href="{% url 'order-detail' o.id %}">{{ o.number }}</a> {{ o.status|badge }}</li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>Recent deliveries</h2>
+<ul class="list">{% for r in receipts %}<li>{% if "stock.view" in user.perms_list %}<a href="{% url 'receipt-detail' r.id %}">{{ r.number }}</a>{% else %}{{ r.number }}{% endif %} {{ r.business_date }} {{ r.supplier_ref }} {{ r.status|badge }}</li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul>
+{% endblock %}

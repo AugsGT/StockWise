@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Stock levels{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Stock levels</h1><p>How much of each product you can sell, and what is held or expired.</p></div>
+  <a class="button secondary" href="{% url 'expiring' %}">Expiring stock</a>
+</div>
+{% if mismatches %}<p class="message error" role="alert">{{ mismatches|length }} batch balance(s) differ from the ledger. Stop and investigate before trading.</p>
+{% else %}<p class="muted">Reconciliation: every batch balance matches its ledger.</p>{% endif %}
+<form class="inline toolbar"><label class="grow">Search by name, SKU or barcode <input name="q" value="{{ q }}"></label><button>Search</button></form>
+<table>
+  <thead><tr><th>Product</th><th>Status</th><th class="num">Sellable</th><th class="num">Quarantined</th><th class="num">Expired</th><th class="num">Reorder point</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr><td><a href="{% url 'product-detail' row.product.id %}">{{ row.product.name }}</a></td><td>{{ row.product.status|badge }}</td>
+    <td class="num {% if row.out_of_stock %}bad{% elif row.low %}warn{% endif %}">{{ row.available.normalize }}{% if row.out_of_stock %} (out){% elif row.low %} (low){% endif %}</td>
+    <td class="num">{{ row.quarantined.normalize }}</td><td class="num {% if row.expired %}bad{% endif %}">{{ row.expired.normalize }}</td><td class="num">{{ row.product.reorder_point.normalize }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">No products found.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

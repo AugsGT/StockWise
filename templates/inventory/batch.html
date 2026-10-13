@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Batch {{ batch.batch_number }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'batch-list' %}">← All batches</a>
+<div class="page-head"><div><h1>Batch {{ batch.batch_number }}</h1><p>{{ batch.product.name }} · {{ batch.hold_status|badge }}</p></div></div>
+<dl>
+  <dt>Product</dt><dd><a href="{% url 'product-detail' batch.product_id %}">{{ batch.product.name }}</a></dd>
+  <dt>Remaining / received</dt><dd>{{ batch.qty_remaining.normalize }} / {{ batch.qty_received.normalize }}</dd>
+  <dt>Expiry</dt><dd>{{ batch.expiry_date|default:"None" }}</dd><dt>Manufactured</dt><dd>{{ batch.mfg_date|default:"-" }}</dd>
+  <dt>Received</dt><dd>{{ batch.received_at }}</dd><dt>Unit cost</dt><dd>{{ batch.unit_cost }}</dd>
+  <dt>Supplier</dt><dd>{{ batch.supplier|default:"-" }}</dd><dt>Status</dt><dd>{{ batch.hold_status|badge }}</dd>
+  {% if batch.receipt_line %}<dt>Receipt</dt><dd><a href="{% url 'receipt-detail' batch.receipt_line.receipt_id %}">{{ batch.receipt_line.receipt.number }}</a></dd>{% endif %}
+  {% if batch.parent_batch %}<dt>Split from</dt><dd><a href="{% url 'batch-detail' batch.parent_batch_id %}">{{ batch.parent_batch.batch_number }}</a> (customer return)</dd>{% endif %}
+</dl>
+
+<h2>Movement history</h2>
+<table>
+  <thead><tr><th>When</th><th>Type</th><th>Source</th><th>User</th><th class="num">Change</th><th class="num">Balance</th></tr></thead>
+  <tbody>
+  {% for m in movements %}
+    <tr><td>{{ m.occurred_at }}</td><td>{{ m.movement_type|words }}</td>
+    <td>{% if m.receipt_line %}<a href="{% url 'receipt-detail' m.receipt_line.receipt_id %}">{{ m.receipt_line.receipt.number }}</a>
+      {% elif m.allocation %}<a href="{% url 'sale-detail' m.allocation.sale_line.sale_id %}">{{ m.allocation.sale_line.sale.receipt_number }}</a>
+      {% elif m.return_line %}<a href="{% url 'sale-detail' m.return_line.sale_return.sale_id %}">{{ m.return_line.sale_return.number }}</a>
+      {% elif m.wastage %}{{ m.wastage.reason_code|words }}: {{ m.wastage.notes }}
+      {% elif m.adjustment %}Adjustment: {{ m.adjustment.reason }}
+      {% elif m.stocktake_line %}<a href="{% url 'stocktake-detail' m.stocktake_line.session_id %}">{{ m.stocktake_line.session.name }}</a>{% endif %}</td>
+    <td>{{ m.actor.username }}</td><td class="num">{{ m.quantity.normalize }}</td><td class="num">{{ m.balance_after.normalize }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if "wastage.record" in user.perms_list and batch.qty_remaining %}
+<h2>Record wastage or disposal</h2>
+<form method="post" class="stack" data-confirm="Remove this stock permanently?">{% csrf_token %}<input type="hidden" name="what" value="wastage"><input type="hidden" name="key" value="{{ key_waste }}">
+  {% include "includes/fields.html" with fields=waste_fields %}<button class="danger">Record loss</button></form>
+{% endif %}
+{% if "stock.adjust" in user.perms_list %}
+<h2>Adjust stock</h2>
+<form method="post" class="stack">{% csrf_token %}<input type="hidden" name="what" value="adjust"><input type="hidden" name="key" value="{{ key_adjust }}">
+  {% include "includes/fields.html" with fields=adjust_fields %}<button>Adjust</button></form>
+{% endif %}
+{% if batch.hold_status == "AVAILABLE" and "batch.quarantine" in user.perms_list %}
+<h2>Quarantine</h2>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="hold"><input type="hidden" name="status" value="QUARANTINED"><label>Reason <input name="reason" required></label><button>Quarantine batch</button></form>
+{% elif batch.hold_status == "QUARANTINED" and "batch.release" in user.perms_list %}
+<h2>Release from quarantine</h2>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="hold"><input type="hidden" name="status" value="AVAILABLE"><label>Reason <input name="reason" required></label><button>Release batch</button></form>
+{% endif %}
+{% endblock %}

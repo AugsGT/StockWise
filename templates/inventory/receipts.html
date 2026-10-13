@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Receive goods{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Receive goods</h1><p>Stock enters the store here. For an ordered delivery, open the order in <a href="{% url 'order-list' %}">Purchase orders</a>.</p></div>
+  {% if "receipt.override" in user.perms_list %}<a class="button" href="{% url 'receive' %}">+ Receive without an order / opening stock</a>{% endif %}
+</div>
+<table class="wide">
+  <thead><tr><th>Number</th><th>Date</th><th>Type</th><th>Supplier</th><th>Delivery reference</th><th>Order</th><th>Status</th><th>By</th></tr></thead>
+  <tbody>
+  {% for r in page %}<tr><td><a href="{% url 'receipt-detail' r.id %}">{{ r.number }}</a></td><td>{{ r.business_date }}</td><td>{{ r.kind|words }}</td><td>{{ r.supplier|default:"-" }}</td><td>{{ r.supplier_ref }}</td><td>{{ r.purchase_order.number|default:"" }}</td><td>{{ r.status|badge }}</td><td>{{ r.received_by.username }}</td></tr>
+  {% empty %}<tr><td colspan="8" class="muted">Nothing received yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}
