@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Model run {{ run.version }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'forecasting' %}">← Demand forecast</a>
+<div class="page-head"><div><h1>Model run {{ run.version }}</h1><p>{{ run.model_name }} · {{ run.status|badge }}</p></div></div>
+{% if run.data_source == "PUBLIC" %}<p class="message warning">Public data: not this store's performance.</p>
+{% elif run.data_source == "SYNTHETIC" %}<p class="message warning">Synthetic data: not this store's performance.</p>{% endif %}
+<dl>
+  <dt>Model</dt><dd>{{ run.model_name }}</dd><dt>Status</dt><dd>{{ run.status|badge }}</dd><dt>Data source</dt><dd>{{ run.data_source }}</dd>
+  <dt>Data period</dt><dd>{{ run.data_from }} to {{ run.data_to }}</dd><dt>Trained</dt><dd>{{ run.trained_at }}</dd>
+</dl>
+{% if run.status == "ACTIVE" and "po.approve" in user.perms_list %}
+<form method="post" class="inline" data-confirm="Switch this model off and use the moving average?">{% csrf_token %}<button class="danger">Switch this model off</button></form>
+{% endif %}
+<h2>Metrics</h2>
+<pre>{{ metrics }}</pre>
+<h2>Parameters</h2>
+<pre>{{ parameters }}</pre>
+<p><a href="{% url 'forecasting' %}">Back to forecasting</a></p>
+{% endblock %}

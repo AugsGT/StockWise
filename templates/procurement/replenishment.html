@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}What to reorder{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>What to reorder</h1><p>A calculation compares expected demand and safety stock with the stock you have and have on order. It creates no order until you choose to.</p></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}"><button>Calculate now</button></form>
+</div>
+<table>
+  <thead><tr><th>Calculation</th><th>When</th><th>By</th></tr></thead>
+  <tbody>
+  {% for r in page %}<tr><td><a href="{% url 'replenishment-detail' r.id %}">Run {{ r.id }}</a></td><td>{{ r.created_at }}</td><td>{{ r.run_by.username }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="muted">Not calculated yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% endblock %}

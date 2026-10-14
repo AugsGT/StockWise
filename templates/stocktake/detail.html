@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ session.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'stocktake-list' %}">← All stock counts</a>
+<div class="page-head"><div><h1>{{ session.name }}</h1>
+<p>{{ session.status|badge }} · {{ session.category.name|default:"All products" }}{% if session.approved_at %} · approved {{ session.approved_at }} by {{ session.approved_by.username }}{% endif %}</p></div></div>
+{% if session.status == "OPEN" %}<p class="muted">Enter what is physically on the shelf. Sales may continue; if a batch moves after it is counted it must be counted again.</p>{% endif %}
+
+<form method="post" id="counts">
+  {% csrf_token %}
+  <table class="wide">
+    <thead><tr><th>Product</th><th>Batch</th><th>Counted</th>{% if reviewer %}<th class="num">Expected</th><th class="num">Difference</th><th>Decision and reason</th>{% endif %}<th>Notes</th></tr></thead>
+    <tbody>
+    {% for l in lines %}
+      <tr><td>{{ l.product.name }}</td>
+        <td>{% if l.batch %}{{ l.batch.batch_number }}{% else %}{{ l.found_batch_number }} (found){% endif %}{% if l.batch.expiry_date %} <small class="muted">expires {{ l.batch.expiry_date }}</small>{% endif %}</td>
+        <td>{% if l.editable %}<input name="count-{{ l.id }}" value="{% if l.counted_qty is not None %}{{ l.counted_qty.normalize }}{% endif %}" inputmode="decimal" size="8" aria-label="Count for {{ l.product.name }}">{% else %}{{ l.counted_qty.normalize|default_if_none:"-" }}{% endif %}</td>
+        {% if reviewer %}
+          <td class="num">{{ l.expected_at_count.normalize|default_if_none:"-" }}</td>
+          <td class="num {% if l.variance %}warn{% endif %}">{{ l.variance|default_if_none:"-" }}</td>
+          <td>{% if session.status == "SUBMITTED" %}
+              <select name="decision-{{ l.id }}" aria-label="Decision"><option value="">{{ l.decision|words }}</option><option value="ACCEPT">Accept</option><option value="REJECT">Reject</option>{% if not l.found %}<option value="RECOUNT">Recount</option>{% endif %}</select>
+              <input name="reason-{{ l.id }}" value="{{ l.reason }}" placeholder="Reason" aria-label="Reason">
+            {% else %}{{ l.decision|words }} {{ l.reason }}{% endif %}</td>
+        {% endif %}
+        <td>{% if l.moved %}<span class="warn">Stock moved since counting</span>{% elif l.counted_by %}Counted by {{ l.counted_by.username }}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="7" class="muted">No batches in scope. Add any stock you find below.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if any_editable %}<button name="what" value="count">Save counts</button>{% endif %}
+    {% if session.status == "SUBMITTED" and reviewer %}<button name="what" value="review">Save decisions</button>{% endif %}
+  </p>
+</form>
+
+{% if session.status == "OPEN" %}
+<h2>Found stock the system does not list</h2>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="found">
+  <label>Product <select name="product_id" required><option value="">Choose...</option>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+  <label>Batch number <input name="batch_number" required></label>
+  <label>Quantity <input name="qty" inputmode="decimal" required size="8"></label>
+  <label>Expiry date <input type="date" name="expiry_date"></label>
+  <button>Add found stock</button>
+</form>
+<form method="post" class="inline" data-confirm="Submit for review? Save your counts first.">{% csrf_token %}<button name="what" value="submit">Submit for review</button></form>
+{% endif %}
+{% if session.status == "SUBMITTED" and reviewer %}
+<form method="post" class="inline" data-confirm="Approve and apply the accepted differences to stock?">{% csrf_token %}<button name="what" value="approve">Approve stocktake</button></form>
+{% endif %}
+{% if reviewer %}{% if session.status == "OPEN" or session.status == "SUBMITTED" %}
+<form method="post" class="inline" data-confirm="Cancel this stocktake? No stock will change.">{% csrf_token %}<button name="what" value="cancel" class="danger">Cancel stocktake</button></form>
+{% endif %}{% endif %}
+{% endblock %}

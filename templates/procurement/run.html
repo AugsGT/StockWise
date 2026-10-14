@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}What to reorder{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'replenishment' %}">← All calculations</a>
+<div class="page-head"><div><h1>What to reorder, calculation {{ run.id }}</h1>
+<p>Tick the lines you want, change quantities if needed, then create draft orders.</p></div></div>
+<p>Calculated {{ run.created_at }} by {{ run.run_by.username }}. Suggested = expected demand over the lead time + safety stock − sellable − outstanding, then supplier minimum and multiple.</p>
+<form method="post">
+  {% csrf_token %}
+  <table class="wide">
+    <thead><tr><th>Choose</th><th>Product</th><th class="num">Suggested</th><th>Order quantity</th><th>Supplier</th><th class="num">Lead days</th><th class="num">Expected demand</th><th>Based on</th><th class="num">Safety</th><th class="num">Sellable</th><th class="num">Outstanding</th><th class="num">Needed</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{% if r.suggested_qty and r.supplier and not r.po_line %}<input type="checkbox" name="select" value="{{ r.id }}" aria-label="Order {{ r.product.name }}">{% endif %}</td>
+        <td>{{ r.product.name }}</td><td class="num">{{ r.suggested_qty.normalize }}</td>
+        <td>{% if r.po_line %}<a href="{% url 'order-detail' r.po_line.purchase_order_id %}">{{ r.po_line.purchase_order.number }}</a>{% elif r.suggested_qty and r.supplier %}<input name="qty-{{ r.id }}" value="{{ r.suggested_qty.normalize }}" inputmode="decimal" size="8" aria-label="Quantity for {{ r.product.name }}">{% else %}-{% endif %}</td>
+        <td>{{ r.supplier.name|default:"No preferred supplier" }}</td><td class="num">{{ r.lead_days }}</td>
+        <td class="num">{{ r.forecast_qty.normalize }}</td><td>{{ r.forecast_source|words }}</td><td class="num">{{ r.safety_stock.normalize }}</td><td class="num">{{ r.available.normalize }}</td><td class="num">{{ r.outstanding.normalize }}</td><td class="num">{{ r.raw_qty.normalize }}</td>
+        <td>{{ r.flags|join:", " }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="13" class="muted">No active products.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <button>Create draft orders from the chosen lines</button>
+</form>
+{% endblock %}
