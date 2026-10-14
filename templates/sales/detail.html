@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ sale.receipt_number }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'sale-list' %}">← All sales</a>
+<div class="page-head"><div><h1>Sale {{ sale.receipt_number }}</h1><p>{{ sale.status|badge }} · {{ sale.sold_at }}</p></div></div>
+<dl>
+  <dt>Status</dt><dd>{{ sale.status|badge }}</dd><dt>Sold</dt><dd>{{ sale.sold_at }}</dd><dt>Cashier</dt><dd>{{ sale.cashier.username }}</dd>
+  <dt>Total</dt><dd>{{ currency }} {{ sale.grand_total }}</dd>
+  {% if sale.cancelled_at %}<dt>Cancelled</dt><dd>{{ sale.cancelled_at }} by {{ sale.cancelled_by.username }}: {{ sale.cancel_reason }}</dd>{% endif %}
+</dl>
+<p class="actions"><a class="button" href="{% url 'sale-receipt' sale.id %}">View receipt</a>
+{% if sale.status == "COMPLETED" and "sales.return" in user.perms_list %}<a class="button secondary" href="{% url 'sale-return' sale.id %}">Record a return</a>{% endif %}</p>
+<table>
+  <thead><tr><th>Product</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Discount</th><th class="num">Tax</th><th class="num">Total</th><th>Batches</th></tr></thead>
+  <tbody>
+  {% for line in sale.lines.all %}<tr><td>{{ line.product.name }}</td><td class="num">{{ line.qty.normalize }}</td><td class="num">{{ line.unit_price }}</td><td class="num">{{ line.discount }}</td><td class="num">{{ line.tax_amount }}</td><td class="num">{{ line.line_total }}</td>
+    <td>{% for a in line.allocations.all %}{% if "stock.view" in user.perms_list %}<a href="{% url 'batch-detail' a.batch_id %}">{{ a.batch.batch_number }}</a>{% else %}{{ a.batch.batch_number }}{% endif %} × {{ a.qty.normalize }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<h2>Payments and refunds</h2>
+<table><thead><tr><th>When</th><th>Direction</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr></thead><tbody>
+{% for p in sale.payments.all %}<tr><td>{{ p.created_at }}</td><td>{% if p.direction == "IN" %}Paid{% else %}Refunded{% endif %}</td><td>{{ p.method|words }}</td><td>{{ p.reference }}</td><td class="num">{{ p.amount }}</td></tr>{% endfor %}
+</tbody></table>
+{% if sale.returns.all %}
+<h2>Returns</h2>
+<table><thead><tr><th>Return</th><th>When</th><th>Reason</th><th>Items</th><th class="num">Refund</th></tr></thead><tbody>
+{% for r in sale.returns.all %}<tr><td>{{ r.number }}</td><td>{{ r.returned_at }}</td><td>{{ r.reason }}</td>
+  <td>{% for l in r.lines.all %}{{ l.allocation.sale_line.product.name }} × {{ l.qty.normalize }} ({{ l.disposition|words }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
+  <td class="num">{{ r.refund_total }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+{% if may_cancel %}
+<h2>Cancel this sale</h2>
+<p class="muted">Same day only. Stock goes back to its batches and the payment is recorded as refunded.</p>
+<form method="post" class="inline" data-confirm="Cancel the whole sale?">{% csrf_token %}<label>Reason <input name="reason" required></label><button class="danger">Cancel sale</button></form>
+{% endif %}
+{% endblock %}

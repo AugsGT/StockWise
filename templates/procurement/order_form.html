@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if order %}Edit {{ order.number }}{% else %}New purchase order{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% if order %}{% url 'order-detail' order.id %}{% else %}{% url 'order-list' %}{% endif %}">← {% if order %}Back to the order{% else %}All orders{% endif %}</a>
+<div class="page-head"><div><h1>{% if order %}Edit {{ order.number }}{% else %}New purchase order{% endif %}</h1>
+<p>Add the products and quantities. The order is saved as a draft until someone approves it.</p></div></div>
+<form method="post">
+  {% csrf_token %}<input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="version" value="{{ header.version }}">
+  <div class="inline toolbar">
+    {% if order %}<p>Supplier: <strong>{{ order.supplier.name }}</strong></p>
+    {% else %}<label>Supplier <select name="supplier_id" required><option value="">Choose...</option>{% for s in suppliers %}<option value="{{ s.id }}" {% if s.id|stringformat:"s" == header.supplier_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>{% endif %}
+    <label>Note <input name="note" value="{{ header.note }}" maxlength="500"></label>
+  </div>
+  <table class="rows">
+    <thead><tr><th>Product</th><th>Quantity</th><th>Unit cost</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td><select name="line-product_id" aria-label="Product"><option value="">Choose...</option>{% for p in products %}<option value="{{ p.id }}" {% if p.id|stringformat:"s" == row.product_id %}selected{% endif %}>{{ p.name }} ({{ p.sku }}, {{ p.unit }})</option>{% endfor %}</select></td>
+      <td><input name="line-qty" value="{{ row.qty }}" inputmode="decimal" aria-label="Quantity" size="8"></td>
+      <td><input name="line-unit_cost" value="{{ row.unit_cost }}" inputmode="decimal" aria-label="Unit cost" size="8" placeholder="Supplier price"></td>
+      <td><button type="button" class="plain" data-row="remove">Remove</button></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p><button type="button" class="secondary" data-row="add">+ Add line</button></p>
+  <button>Save draft</button> <a href="{% if order %}{% url 'order-detail' order.id %}{% else %}{% url 'order-list' %}{% endif %}">Cancel</a>
+</form>
+{% endblock %}

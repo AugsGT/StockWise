@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Return{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'sale-detail' sale.id %}">← Back to the sale</a>
+<div class="page-head"><div><h1>Return against {{ sale.receipt_number }}</h1><p>Choose what comes back and what happens to each item.</p></div></div>
+<form method="post">
+  {% csrf_token %}<input type="hidden" name="key" value="{{ key }}">
+  <table class="wide">
+    <thead><tr><th>Product</th><th class="num">Can still return</th><th>Quantity</th><th>What happens to it</th><th>From batch</th><th>Sealed and fit to resell</th><th>Condition note</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.line.product.name }}</td><td class="num">{{ row.left.normalize|default:row.left }}</td>
+      {% if row.batches %}
+        <td><input name="qty-{{ row.line.id }}" value="{{ row.qty }}" inputmode="decimal" size="6" aria-label="Quantity returned"></td>
+        <td><select name="disposition-{{ row.line.id }}" aria-label="Disposition">{% for d in dispositions %}<option value="{{ d }}" {% if d == "QUARANTINE" %}selected{% endif %}>{{ d|words }}</option>{% endfor %}</select></td>
+        <td><select name="allocation-{{ row.line.id }}" aria-label="Batch"><option value="">Automatic</option>{% for allocation, quantity in row.batches %}<option value="{{ allocation.id }}">{{ allocation.batch.batch_number }} ({{ quantity.normalize }})</option>{% endfor %}</select></td>
+        <td><input type="checkbox" name="intact-{{ row.line.id }}" value="on" aria-label="Sealed and fit to resell"></td>
+        <td><input name="note-{{ row.line.id }}" value="{{ row.note }}" aria-label="Condition note"></td>
+      {% else %}<td colspan="5" class="muted">Nothing left to return.</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">Restock puts goods back on sale and is only possible for products that allow it. Quarantine holds them for a decision. Dispose records them as lost.</p>
+  <div class="inline toolbar">
+    <label>Reason <input name="reason" value="{{ reason }}" required></label>
+    <label>Refund by <select name="refund_method">{% for m in methods %}<option value="{{ m }}">{{ m|words }}</option>{% endfor %}</select></label>
+    <label>Refund reference <input name="refund_reference" maxlength="60"></label>
+  </div>
+  <button data-confirm="Record this return and refund?">Record return</button>
+  <a href="{% url 'sale-detail' sale.id %}">Back</a>
+</form>
+{% endblock %}

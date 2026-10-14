@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ sale.receipt_number }}{% endblock %}
+{% block content %}
+<div class="receipt">
+  <h1>{{ store_name }}</h1>
+  <p>{{ store_address }}{% if store_tax_id %}<br>Tax ID: {{ store_tax_id }}{% endif %}</p>
+  <p>Receipt {{ sale.receipt_number }}<br>{{ sale.sold_at }}<br>Served by {{ sale.cashier.username }}</p>
+  {% if sale.status == "CANCELLED" %}<p class="message error">CANCELLED</p>{% endif %}
+  <table>
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for line in sale.lines.all %}
+      <tr><td>{{ line.product.name }}{% if line.discount %}<br><small>Discount {{ line.discount }}</small>{% endif %}</td><td class="num">{{ line.qty.normalize }}</td><td class="num">{{ line.unit_price }}</td><td class="num">{{ line.line_total }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <dl class="totals">
+    <dt>Subtotal</dt><dd>{{ sale.subtotal }}</dd>
+    <dt>Discount</dt><dd>{{ sale.discount_total }}</dd>
+    <dt>Tax{% if sale.prices_include_tax %} (included){% endif %}</dt><dd>{{ sale.tax_total }}</dd>
+    <dt class="grand">Total{% if currency %} ({{ currency }}){% endif %}</dt><dd class="grand">{{ sale.grand_total }}</dd>
+    {% for p in sale.payments.all %}{% if p.direction == "IN" %}<dt>Paid by {{ p.method|lower }}</dt><dd>{{ p.tendered|default_if_none:p.amount }}</dd>{% endif %}{% endfor %}
+    {% if change %}<dt>Change</dt><dd>{{ change }}</dd>{% endif %}
+  </dl>
+</div>
+<p class="no-print actions"><a class="button" href="{% url 'pos' %}">New sale</a> <button type="button" class="secondary" data-print>Print</button> <a href="{% url 'sale-detail' sale.id %}">Sale details</a></p>
+{% endblock %}
