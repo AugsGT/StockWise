@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Assistant</h1><p>Ask about stock, sales and orders. It cannot approve, send, sell, refund or change stock.</p></div>
+</div>
+<p class="muted">{{ mode_label }}.
+  {% if mode == "offline" %}It matches words in your question to a report; it does not understand free language.{% endif %}
+  {% if mode == "anthropic" %}Your questions and the store figures needed to answer them are sent to Anthropic.{% endif %}
+  {% if mode == "ollama" %}The model runs on this computer; nothing is sent elsewhere. {% if model_ready %}{{ model_state }}. {% endif %}It can misread a question, so check the tables.{% endif %}</p>
+{% if mode == "ollama" and not model_ready %}
+<p class="message error">The local model is not available. {{ model_state }} Questions cannot be answered until this is fixed. The rest of the application works as usual.</p>
+{% endif %}
+{% if mode == "off" %}
+<p class="message">The assistant is switched off. All its information is available on the other pages.</p>
+{% else %}
+<section aria-label="Conversation">
+{% for m in conversation %}
+  <article class="chat {{ m.role }}">
+    <p class="muted">{% if m.role == "user" %}You{% else %}Assistant{% endif %}, {{ m.at }}</p>
+    {% if m.report %}{% include "includes/investigation.html" with r=m.report %}
+    {% else %}<p>{{ m.content|linebreaksbr }}</p>{% endif %}
+    {% for t in m.tables %}
+      {% if t.analytics %}{% include "analytics/result.html" with s=t.analytics %}
+      {% elif t.error %}<p class="message error">{{ t.title }}: {{ t.error }}</p>
+      {% elif t.note %}<p class="muted">{{ t.title }}: {{ t.note }}</p>
+      {% else %}
+      <h3>{{ t.title|capfirst }}</h3>
+      <table class="data">
+        <thead><tr>{% for c in t.columns %}<th>{{ c|capfirst }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in t.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+      {% endif %}
+    {% endfor %}
+  </article>
+{% empty %}
+  <p class="muted">No questions yet. Try one of these:</p>
+  <ul class="examples">{% for e in examples %}<li>{{ e }}</li>{% endfor %}</ul>
+{% endfor %}
+</section>
+
+{% if proposals %}
+<h2>Waiting for your confirmation</h2>
+{% for p in proposals %}
+<section class="proposal">
+  <h3>Draft order for {{ p.preview.supplier }}</h3>
+  <table>
+    <thead><tr><th>Product</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit cost</th><th class="num">Cost</th></tr></thead>
+    <tbody>{% for line in p.preview.lines %}<tr><td>{{ line.name }}</td><td class="num">{{ line.quantity }}</td><td>{{ line.unit }}</td><td class="num">{{ line.unit_cost }}</td><td class="num">{{ line.line_cost }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p>Total cost: <strong>{{ p.preview.total_cost }}</strong>{% if p.preview.note %}. Note: {{ p.preview.note }}{% endif %}</p>
+  {% for w in p.preview.warnings %}<p class="warn">{{ w }}</p>{% endfor %}
+  <p class="muted">Nothing has been created. This proposal expires at {{ p.expires_at|time:"H:i" }}.</p>
+  <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action_id" value="{{ p.id }}">
+    <button name="action" value="confirm">Create draft order</button>
+    <button name="action" value="reject" class="plain">Reject</button>
+  </form>
+</section>
+{% endfor %}
+{% endif %}
+
+<form method="post" class="inline toolbar" data-once>{% csrf_token %}<input type="hidden" name="action" value="ask">
+  <label class="grow">Your question <input name="question" maxlength="2000" required autocomplete="off"></label>
+  <button>Ask</button>
+</form>
+<p class="muted" data-working hidden>Working: reading the store records. Please wait.</p>
+{% if mode == "ollama" %}<p class="muted">An answer can take up to a minute. Send the question once and wait.</p>{% endif %}
+{% if conversation %}<form method="post" data-confirm="Clear this conversation?">{% csrf_token %}<input type="hidden" name="action" value="clear"><button class="plain">Clear conversation</button></form>{% endif %}
+{% endif %}
+{% endblock %}
