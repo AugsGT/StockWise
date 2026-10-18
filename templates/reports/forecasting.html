@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Demand forecast{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Demand forecast</h1><p>How much of each product you are likely to sell soon.</p></div>
+</div>
+{% if active %}<p class="message success">Active model: <a href="{% url 'model-run' active.id %}">{{ active.model_name }} {{ active.version }}</a>.</p>
+{% else %}<p class="message">No trained model is active. Expected demand comes from recent sales averages.</p>{% endif %}
+<table>
+  <thead><tr><th>Product</th><th>Based on</th><th class="num">Next 7 days</th><th class="num">Next 14 days</th></tr></thead>
+  <tbody>
+  {% for r in rows %}<tr><td><a href="{% url 'product-detail' r.product.id %}">{{ r.product.name }}</a></td><td>{{ r.source|words }}</td><td class="num">{{ r.week|default_if_none:"Not enough history" }}</td><td class="num">{{ r.fortnight|default_if_none:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No active products.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "includes/pager.html" %}
+{% if monitoring %}
+<h2>Active model against the moving average</h2>
+{% if monitoring.alert %}<p class="message error" role="alert">The moving average beat the model in each of the last {{ monitoring.weeks|length }} weeks. Consider switching the model off.</p>{% endif %}
+<table>
+  <thead><tr><th>Week starting</th><th class="num">Product-days</th><th class="num">Model WAPE</th><th class="num">Moving average WAPE</th></tr></thead>
+  <tbody>{% for w in monitoring.weeks %}<tr><td>{{ w.start }}</td><td class="num">{{ w.days }}</td><td class="num">{{ w.model_wape|floatformat:3|default:"-" }}</td><td class="num">{{ w.baseline_wape|floatformat:3|default:"-" }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+<h2>Model runs</h2>
+<table>
+  <thead><tr><th>Version</th><th>Model</th><th>Data</th><th>Period</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in runs %}<tr><td><a href="{% url 'model-run' r.id %}">{{ r.version }}</a></td><td>{{ r.model_name }}</td><td>{{ r.data_source|words }}</td><td>{{ r.data_from }} to {{ r.data_to }}</td><td>{{ r.status|badge }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No training has been run on this installation.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}
