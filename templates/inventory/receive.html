@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Receive goods{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'receipt-list' %}">← All deliveries</a>
+<div class="page-head"><div><h1>Receive goods{% if order %} for {{ order.number }}{% endif %}</h1>
+<p>Enter what actually arrived, one line for each product and expiry date.</p></div></div>
+{% if order %}<p>Supplier: <strong>{{ order.supplier.name }}</strong>. Leave the quantity blank for goods that did not arrive. Add a row for each further batch.</p>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="key" value="{{ key }}">
+  <div class="inline toolbar">
+    {% if not order %}
+    <label>Type <select name="kind">
+      <option value="DIRECT" {% if header.kind == "DIRECT" %}selected{% endif %}>Delivery without an order</option>
+      <option value="OPENING" {% if header.kind == "OPENING" %}selected{% endif %}>Opening stock</option>
+    </select></label>
+    <label>Supplier <select name="supplier_id"><option value="">None (opening stock only)</option>
+      {% for s in suppliers %}<option value="{{ s.id }}" {% if s.id|stringformat:"s" == header.supplier_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <label>Delivery reference <input name="supplier_ref" value="{{ header.supplier_ref }}"></label>
+    <label>Note <input name="note" value="{{ header.note }}"></label>
+  </div>
+  <table class="rows wide">
+    <thead><tr><th>Product</th><th>Quantity</th><th>Unit cost</th><th>Batch number</th><th>Expiry date</th><th>Made on</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>
+          <input type="hidden" name="line-po_line_id" value="{{ row.po_line_id }}">
+          {% if order %}
+            <input type="hidden" name="line-product_id" value="{{ row.product_id }}">
+            {{ row.line.product.name }} <small class="muted">outstanding {{ row.line.outstanding_qty.normalize }} {{ row.line.product.unit }}</small>
+          {% else %}
+            <select name="line-product_id" aria-label="Product"><option value="">Choose...</option>
+              {% for p in products %}<option value="{{ p.id }}" {% if p.id|stringformat:"s" == row.product_id %}selected{% endif %}>{{ p.name }} ({{ p.sku }}, {{ p.unit }})</option>{% endfor %}</select>
+          {% endif %}
+        </td>
+        <td><input name="line-qty" inputmode="decimal" value="{{ row.qty }}" aria-label="Quantity" size="8"></td>
+        <td><input name="line-unit_cost" inputmode="decimal" value="{{ row.unit_cost }}" aria-label="Unit cost" size="8"></td>
+        <td><input name="line-batch_number" value="{{ row.batch_number }}" aria-label="Batch number" size="12"></td>
+        <td><input type="date" name="line-expiry_date" value="{{ row.expiry_date }}" aria-label="Expiry date"></td>
+        <td><input type="date" name="line-mfg_date" value="{{ row.mfg_date }}" aria-label="Manufacture date"></td>
+        <td><button type="button" class="plain" data-row="copy">Add batch</button> <button type="button" class="plain" data-row="remove">Remove</button></td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="muted">Nothing is outstanding on this order.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if not order %}<p><button type="button" class="secondary" data-row="add">+ Add line</button></p>{% endif %}
+  <p class="muted">Check expiry dates and quantities: a posted receipt can be reversed only before any of its stock moves.</p>
+  <button data-confirm="Post this receipt and add the stock?">Post receipt</button>
+</form>
+{% endblock %}

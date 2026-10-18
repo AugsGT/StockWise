@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ order.number }}{% endblock %}
+{% block content %}
+{% with can=user.perms_list %}
+<a class="back" href="{% url 'order-list' %}">← All orders</a>
+<div class="page-head"><div><h1>Purchase order {{ order.number }}</h1><p>{{ order.status|badge }} · {{ order.supplier.name }}</p></div></div>
+<dl>
+  <dt>Supplier</dt><dd><a href="{% url 'supplier-detail' order.supplier_id %}">{{ order.supplier.name }}</a></dd>
+  <dt>Status</dt><dd>{{ order.status|badge }}</dd><dt>Origin</dt><dd>{{ order.origin|words }}</dd>
+  <dt>Created</dt><dd>{{ order.created_at }} by {{ order.created_by.username }}</dd>
+  {% if order.approved_at %}<dt>Approved</dt><dd>{{ order.approved_at }} by {{ order.approved_by.username }}</dd>{% endif %}
+  {% if order.submitted_at %}<dt>Sent to supplier</dt><dd>{{ order.submitted_at }}</dd>{% endif %}
+  {% if order.confirmed_at %}<dt>Confirmed</dt><dd>{{ order.confirmed_at }}</dd>{% endif %}
+  <dt>Expected</dt><dd>{{ order.expected_date|default:"-" }}</dd>
+  {% if order.note %}<dt>Note</dt><dd>{{ order.note }}</dd>{% endif %}
+  {% if order.close_reason %}<dt>Closing reason</dt><dd>{{ order.close_reason }}</dd>{% endif %}
+</dl>
+<table>
+  <thead><tr><th>Product</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Outstanding</th><th class="num">Unit cost</th></tr></thead>
+  <tbody>
+  {% for l in order.lines.all %}<tr><td>{{ l.product.name }}</td><td class="num">{{ l.ordered_qty.normalize }} {{ l.product.unit }}</td><td class="num">{{ l.received_qty.normalize }}</td><td class="num">{{ l.outstanding_qty.normalize }}</td><td class="num">{{ l.unit_cost }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p>Order value: {{ total|floatformat:2 }}</p>
+
+{% if can_receive %}<p><a class="button" href="{% url 'order-receive' order.id %}">Receive goods</a></p>{% endif %}
+
+{% if order.status == "DRAFT" %}
+  {% if "po.manage" in can %}<p><a class="button secondary" href="{% url 'order-edit' order.id %}">Edit draft</a></p>{% endif %}
+  {% if "po.approve" in can %}<form method="post" class="inline" data-confirm="Approve this order?">{% csrf_token %}<input type="hidden" name="what" value="approve"><input type="hidden" name="version" value="{{ order.version }}"><button>Approve</button></form>{% endif %}
+{% endif %}
+{% if order.status == "APPROVED" %}
+  {% if "po.manage" in can %}
+  <p class="muted">The system does not send orders. Send it yourself, then record that here.</p>
+  <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="submit"><label>Expected delivery <input type="date" name="expected_date"></label><button>I have sent this order</button></form>
+  <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="reopen"><button class="plain">Return to draft</button></form>
+  {% endif %}
+{% endif %}
+{% if order.status == "SUBMITTED" and "po.manage" in can %}
+  <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="what" value="confirm"><label>Expected delivery <input type="date" name="expected_date" value="{{ order.expected_date|date:'Y-m-d' }}"></label><button>Record supplier confirmation</button></form>
+{% endif %}
+{% if can_cancel and "po.manage" in can %}
+  <form method="post" class="inline" data-confirm="Cancel this order?">{% csrf_token %}<input type="hidden" name="what" value="cancel"><label>Reason <input name="reason" required></label><button class="danger">Cancel order</button></form>
+{% endif %}
+{% if can_close and "po.manage" in can %}
+  <form method="post" class="inline" data-confirm="Close this order? Nothing more can be received against it.">{% csrf_token %}<input type="hidden" name="what" value="close"><label>Reason <input name="reason" {% if order.status == "PARTIALLY_RECEIVED" %}required{% endif %}></label><button>Close order</button></form>
+{% endif %}
+
+<h2>Deliveries</h2>
+<ul class="list">{% for r in receipts %}<li>{% if "stock.view" in can %}<a href="{% url 'receipt-detail' r.id %}">{{ r.number }}</a>{% else %}{{ r.number }}{% endif %} {{ r.business_date }} {{ r.status|badge }}</li>{% empty %}<li class="muted">Nothing received yet.</li>{% endfor %}</ul>
+{% endwith %}
+{% endblock %}
