@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Home{% endblock %}
+{% block content %}
+{% with can=user.perms_list %}
+<div class="page-head">
+  <div>
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+    <p>What would you like to do?</p>
+  </div>
+</div>
+
+<div class="quick">
+  {% if "sales.sell" in can %}<a class="primary" href="{% url 'pos' %}"><strong>Make a sale</strong><small>Open the till</small></a>{% endif %}
+  {% if "stock.view" in can %}<a href="{% url 'receipt-list' %}"><strong>Receive goods</strong><small>Record a delivery</small></a>{% endif %}
+  <a href="{% url 'product-list' %}"><strong>Find a product</strong><small>Price and stock</small></a>
+  {% if "po.manage" in can %}<a href="{% url 'replenishment' %}"><strong>Reorder stock</strong><small>See what is running low</small></a>{% endif %}
+</div>
+
+{% if setup %}
+<section class="card">
+  <h2>Set up your store</h2>
+  <p class="muted">Do these in order before your first sale.</p>
+  <ol class="steps">
+    {% for step in setup %}
+    <li{% if step.done %} class="done"{% endif %}>
+      <div><strong>{{ step.title }}</strong><small>{% if step.done %}Done{% else %}{{ step.help }}{% endif %}</small></div>
+      <a class="button{% if step.done %} secondary{% endif %}" href="{% url step.url %}">{% if step.done %}Add more{% else %}Start{% endif %}</a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if data %}
+<div class="tiles">
+  {% if "reports.view" in can %}
+  <div class="tile"><span>Sales today</span><strong>{{ currency }} {{ data.sales.sales_total|default:"0.00" }}</strong><small>{{ data.sales.sales|default:0 }} sales · refunds {{ data.sales.refunds|default:"0.00" }}</small></div>
+  <div class="tile"><span>Stock value (at cost)</span><strong>{{ currency }} {{ data.stock_value.sellable|floatformat:2 }}</strong><small>On hold {{ data.stock_value.held|floatformat:2 }} · expired {{ data.stock_value.expired|floatformat:2 }}</small></div>
+  {% endif %}
+  <div class="tile"><span>Products on sale</span><strong>{{ data.active_products }}</strong><small>{{ data.out_of_stock|length }} out of stock · {{ data.low_stock|length }} low</small></div>
+  <div class="tile"><span>Expiry warnings</span><strong>{{ data.open_alerts }}</strong><small><a href="{% url 'expiry-alerts' %}">Review them</a></small></div>
+  {% if "po.view" in can %}
+  <div class="tile"><span>Orders waiting for approval</span><strong>{{ data.orders_to_approve }}</strong><small>{{ data.overdue_orders|length }} deliveries overdue</small></div>
+  {% endif %}
+</div>
+
+<div class="cards">
+  <section class="card">
+    <h2>Out of stock or running low</h2>
+    <table>
+      <thead><tr><th>Product</th><th class="num">In stock</th><th class="num">Reorder at</th></tr></thead>
+      <tbody>
+      {% for row in data.out_of_stock|slice:":50" %}
+        <tr><td><a href="{% url 'product-detail' row.product.id %}">{{ row.product.name }}</a></td><td class="num bad">0</td><td class="num">{{ row.product.reorder_point.normalize }}</td></tr>
+      {% endfor %}
+      {% for row in data.low_stock|slice:":50" %}
+        <tr><td><a href="{% url 'product-detail' row.product.id %}">{{ row.product.name }}</a></td><td class="num warn">{{ row.available.normalize }}</td><td class="num">{{ row.product.reorder_point.normalize }}</td></tr>
+      {% endfor %}
+      {% if not data.out_of_stock and not data.low_stock %}<tr><td colspan="3" class="muted">Nothing is low.</td></tr>{% endif %}
+      </tbody>
+    </table>
+    {% if data.out_of_stock|length > 50 or data.low_stock|length > 50 %}
+    <p class="muted">The first 50 of each are shown. <a href="{% url 'stock-list' %}">See all stock</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Expired, still on the shelf</h2>
+    <table>
+      <thead><tr><th>Product</th><th>Batch</th><th>Expired</th><th class="num">Quantity</th></tr></thead>
+      <tbody>
+      {% for batch in data.expired %}
+        <tr><td>{{ batch.product.name }}</td><td><a href="{% url 'batch-detail' batch.id %}">{{ batch.batch_number }}</a></td><td>{{ batch.expiry_date }}</td><td class="num">{{ batch.qty_remaining.normalize }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Expiring within 7 days</h2>
+    <table>
+      <thead><tr><th>Product</th><th>Batch</th><th>Expires</th><th class="num">Quantity</th></tr></thead>
+      <tbody>
+      {% for batch in data.expiring %}
+        <tr><td>{{ batch.product.name }}</td><td><a href="{% url 'batch-detail' batch.id %}">{{ batch.batch_number }}</a></td><td>{{ batch.expiry_date }}</td><td class="num">{{ batch.qty_remaining.normalize }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+{% if "reports.view" in can %}
+<details class="card">
+  <summary>Background jobs</summary>
+  <table>
+    <thead><tr><th>Job</th><th>Last run</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for job in jobs %}<tr><td>{{ job.name|words }}</td><td>{{ job.started_at }}</td><td>{{ job.outcome|badge }} {{ job.message }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">No job has run yet. Expired stock is still blocked from sale.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</details>
+{% endif %}
+{% endif %}
+{% endwith %}
+{% endblock %}

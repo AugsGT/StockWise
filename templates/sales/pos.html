@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}New sale{% endblock %}
+{% block head %}<script src="{% static 'pos.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>New sale</h1><p>1. Add the items. 2. Choose how the customer pays. 3. Complete the sale.</p></div></div>
+<noscript><p class="message error">The point of sale needs JavaScript.</p></noscript>
+<div id="pos" class="pos" data-currency="{{ currency }}" data-user="{{ user.id }}">
+  {% csrf_token %}
+  <section>
+    <form id="scan-form" class="inline toolbar">
+      <label class="grow">Scan a barcode, or type a product name or SKU
+        <input id="scan" autocomplete="off" autofocus></label>
+      <button>Add item</button>
+    </form>
+    <p id="pos-message" class="message" role="status" hidden></p>
+    <ul id="results" class="results" aria-label="Search results"></ul>
+    <table>
+      <thead><tr><th>Product</th><th class="num">Price</th><th>Quantity</th><th>Discount</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody id="cart"></tbody>
+    </table>
+    <p id="empty" class="empty muted">No items yet. Scan or search above to start.</p>
+  </section>
+  <aside class="card">
+    <dl class="totals">
+      <dt>Subtotal</dt><dd id="subtotal">0.00</dd>
+      <dt>Discount</dt><dd id="discount-total">0.00</dd>
+      <dt id="tax-label">Tax</dt><dd id="tax-total">0.00</dd>
+      <dt class="grand">To pay{% if currency %} ({{ currency }}){% endif %}</dt><dd class="grand" id="grand-total">0.00</dd>
+    </dl>
+    <fieldset id="payments">
+      <legend>Payment</legend>
+      <div class="payment">
+        <label>Method <select class="method">{% for m in methods %}<option value="{{ m }}">{{ m|words }}</option>{% endfor %}</select></label>
+        <label>Amount received <input class="amount" inputmode="decimal" placeholder="Full amount"></label>
+        <label>Reference (optional) <input class="reference" maxlength="60"></label>
+      </div>
+      <button type="button" id="add-payment" class="plain">+ Split payment</button>
+    </fieldset>
+    <p id="change" class="change" hidden></p>
+    <button type="button" id="pay" disabled>Complete sale</button>
+    <button type="button" id="retry" hidden>Try the same sale again</button>
+    <button type="button" id="clear" class="plain">Clear cart</button>
+    <small>Payments are recorded only. No card terminal is connected.</small>
+  </aside>
+</div>
+{% endblock %}
