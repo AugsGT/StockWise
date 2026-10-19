@@ -1,0 +1,87 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Store{% endblock %} · Store</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <script src="{% static 'app.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body{% if not user.is_authenticated %} class="guest"{% endif %}>
+{% if user.is_authenticated %}
+<div class="app">
+{% with can=user.perms_list %}
+<header class="sidebar">
+  <div class="sidebar-head">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="logo" aria-hidden="true">S</span> Store</a>
+    <button type="button" class="secondary menu-button" data-menu aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+  <nav id="menu" class="menu" aria-label="Main">
+    <div class="menu-group">
+      <a href="{% url 'dashboard' %}">Home</a>
+    </div>
+    {% if "sales.sell" in can or "sales.view" in can %}
+    <div class="menu-group">
+      <p class="menu-title">Selling</p>
+      {% if "sales.sell" in can %}<a href="{% url 'pos' %}">New sale (till)</a>{% endif %}
+      {% if "sales.view" in can %}<a href="{% url 'sale-list' %}">Past sales and returns</a>{% endif %}
+    </div>
+    {% endif %}
+    <div class="menu-group">
+      <p class="menu-title">Products and stock</p>
+      <a href="{% url 'product-list' %}" data-also="{% url 'reference-lists' %}">Products</a>
+      {% if "stock.view" in can %}
+        <a href="{% url 'stock-list' %}">Stock levels</a>
+        <a href="{% url 'receipt-list' %}">Receive goods</a>
+        <a href="{% url 'batch-list' %}">Batches</a>
+        <a href="{% url 'expiry-alerts' %}" data-also="{% url 'expiring' %}">Expiry</a>
+        <a href="{% url 'wastage-list' %}">Wastage</a>
+      {% endif %}
+      {% if "stocktake.count" in can %}<a href="{% url 'stocktake-list' %}">Stock count</a>{% endif %}
+    </div>
+    {% if "suppliers.view" in can or "po.view" in can %}
+    <div class="menu-group">
+      <p class="menu-title">Buying</p>
+      {% if "suppliers.view" in can %}<a href="{% url 'supplier-list' %}">Suppliers</a>{% endif %}
+      {% if "po.view" in can %}<a href="{% url 'order-list' %}">Purchase orders</a>{% endif %}
+      {% if "po.manage" in can %}<a href="{% url 'replenishment' %}">What to reorder</a>{% endif %}
+    </div>
+    {% endif %}
+    {% if "reports.view" in can or "forecast.view" in can or "assistant.use" in can %}
+    <div class="menu-group">
+      <p class="menu-title">Insights</p>
+      {% if "reports.view" in can %}<a href="{% url 'analytics' %}">Business analytics</a>
+      <a href="{% url 'reports' %}">Reports</a>{% endif %}
+      {% if "forecast.view" in can %}<a href="{% url 'forecasting' %}">Demand forecast</a>{% endif %}
+      {% if "assistant.use" in can %}<a href="{% url 'assistant' %}">Assistant</a>{% endif %}
+    </div>
+    {% endif %}
+    {% if "users.manage" in can or "settings.manage" in can or "audit.view" in can %}
+    <div class="menu-group">
+      <p class="menu-title">Administration</p>
+      {% if "users.manage" in can %}<a href="{% url 'user-list' %}">Staff accounts</a>{% endif %}
+      {% if "settings.manage" in can %}<a href="{% url 'settings' %}">Settings</a>{% endif %}
+      {% if "audit.view" in can %}<a href="{% url 'audit-log' %}">Activity log</a>{% endif %}
+    </div>
+    {% endif %}
+    <div class="who">
+      <div>
+        <a href="{% url 'account' %}">{{ user.username }}</a>
+        <small>{{ user.get_role_display }}</small>
+      </div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">Sign out</button></form>
+    </div>
+  </nav>
+</header>
+{% endwith %}
+{% endif %}
+<main>
+  {% for message in messages %}
+    <p class="message {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}</div>{% endif %}
+</body>
+</html>
