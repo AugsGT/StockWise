@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports</h1><p>Choose a report, then set the dates.</p></div></div>
+<nav class="tabs" aria-label="Reports">{% for key, text in reports.items %}<a href="{% url 'report' key %}" {% if key == name %}aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}</nav>
+<h2>{{ title }}</h2>
+{% if ranged %}
+<form class="inline toolbar">
+  <label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+  <label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+  {% if name == "sales" %}<label>Group by <select name="period">{% for p in periods %}<option value="{{ p }}" {% if p == period %}selected{% endif %}>{{ p|words }}</option>{% endfor %}</select></label>{% endif %}
+  <button>Show</button>
+</form>
+{% endif %}
+
+{% if name == "sales" %}
+  <p class="muted">Sales count on the day sold; refunds count on the day of the return. Cancelled sales are excluded. {% if currency %}Amounts in {{ currency }}.{% endif %}</p>
+  <table class="wide"><thead><tr><th>Period starting</th><th class="num">Sales</th><th class="num">Subtotal</th><th class="num">Discounts</th><th class="num">Tax</th><th class="num">Sales total</th><th class="num">Returns</th><th class="num">Refunds</th><th class="num">Net</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td>{{ r.period|date:"Y-m-d" }}</td><td class="num">{{ r.sales }}</td><td class="num">{{ r.gross|floatformat:2 }}</td><td class="num">{{ r.discounts|floatformat:2 }}</td><td class="num">{{ r.tax|floatformat:2 }}</td><td class="num">{{ r.sales_total|floatformat:2 }}</td><td class="num">{{ r.returns }}</td><td class="num">{{ r.refunds|floatformat:2 }}</td><td class="num">{{ r.net|floatformat:2 }}</td></tr>
+  {% empty %}<tr><td colspan="9" class="muted">No sales or returns in this period.</td></tr>{% endfor %}
+  </tbody></table>
+{% elif name == "velocity" %}
+  <p class="muted">Units sold from {{ data.start }} to {{ data.end }} ({{ data.days }} days). Returns are shown separately and not subtracted.</p>
+  <h3>Fastest selling</h3>
+  <table><thead><tr><th>Product</th><th class="num">Units</th><th class="num">Per day</th><th class="num">Revenue</th><th class="num">Returned</th></tr></thead><tbody>
+  {% for r in best %}<tr><td>{{ r.product.name }}</td><td class="num">{{ r.units.normalize }}</td><td class="num">{{ r.per_day }}</td><td class="num">{{ r.revenue|floatformat:2 }}</td><td class="num">{{ r.returned.normalize }}</td></tr>{% empty %}<tr><td colspan="5" class="muted">No active products.</td></tr>{% endfor %}
+  </tbody></table>
+  <h3>Slowest selling</h3>
+  <table><thead><tr><th>Product</th><th class="num">Units</th><th class="num">Per day</th></tr></thead><tbody>
+  {% for r in slow %}<tr><td>{{ r.product.name }}</td><td class="num">{{ r.units.normalize }}</td><td class="num">{{ r.per_day }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No active products.</td></tr>{% endfor %}
+  </tbody></table>
+{% elif name == "valuation" %}
+  <p class="muted">Stock on hand now, at batch cost{% if currency %}, in {{ currency }}{% endif %}.</p>
+  <table><thead><tr><th>Category</th><th class="num">Sellable</th><th class="num">Quarantined</th><th class="num">Expired</th></tr></thead><tbody>
+  {% for r in data.rows %}<tr><td>{{ r.category }}</td><td class="num">{{ r.sellable|floatformat:2 }}</td><td class="num">{{ r.held|floatformat:2 }}</td><td class="num">{{ r.expired|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">No stock.</td></tr>{% endfor %}
+  </tbody><tfoot><tr><th>Total</th><td class="num">{{ data.totals.sellable|floatformat:2 }}</td><td class="num">{{ data.totals.held|floatformat:2 }}</td><td class="num">{{ data.totals.expired|floatformat:2 }}</td></tr></tfoot></table>
+{% elif name == "wastage" %}
+  <p>Total loss at cost: {{ currency }} {{ data.total|floatformat:2 }}, of which expiry {{ data.expiry_loss|floatformat:2 }}.</p>
+  <table><thead><tr><th>Reason</th><th class="num">Value</th></tr></thead><tbody>
+  {% for reason, value in data.by_reason %}<tr><td>{{ reason|words }}</td><td class="num">{{ value|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="2" class="muted">No losses in this period.</td></tr>{% endfor %}
+  </tbody></table>
+  <table><thead><tr><th>Date</th><th>Product</th><th>Batch</th><th>Reason</th><th class="num">Quantity</th><th class="num">Value</th></tr></thead><tbody>
+  {% for r in data.records %}<tr><td>{{ r.business_date }}</td><td>{{ r.batch.product.name }}</td><td>{{ r.batch.batch_number }}</td><td>{{ r.reason_code|words }}</td><td class="num">{{ r.qty.normalize }}</td><td class="num">{{ r.loss|floatformat:2 }}</td></tr>{% endfor %}
+  </tbody></table>
+{% elif name == "stockouts" %}
+  <p class="muted">Days on which a product had no sellable stock at some point.</p>
+  <table><thead><tr><th>Product</th><th class="num">Days out of stock</th><th>Most recent</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td>{{ r.product.name }}</td><td class="num">{{ r.days }}</td><td>{{ r.last }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No stockouts recorded in this period.</td></tr>{% endfor %}
+  </tbody></table>
+{% elif name == "expiry" %}
+  <h3>Expiring within 30 days, including already expired: {{ currency }} {{ data.total|floatformat:2 }}</h3>
+  <table><thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th class="num">Quantity</th><th class="num">Value</th></tr></thead><tbody>
+  {% for b in data.batches %}<tr><td>{{ b.product.name }}</td><td>{{ b.batch_number }}</td><td>{{ b.expiry_date }}</td><td class="num">{{ b.qty_remaining.normalize }}</td><td class="num">{{ b.value|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="5" class="muted">Nothing.</td></tr>{% endfor %}
+  </tbody></table>
+  <h3>Depleted batches (latest 100)</h3>
+  <table><thead><tr><th>Product</th><th>Batch</th><th>Supplier</th><th>Last movement</th></tr></thead><tbody>
+  {% for b in depleted %}<tr><td>{{ b.product.name }}</td><td>{{ b.batch_number }}</td><td>{{ b.supplier.name|default:"-" }}</td><td>{{ b.last_movement }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}
+  </tbody></table>
+{% elif name == "purchases" %}
+  <p class="muted">Goods received at receipt cost. Opening stock is not counted, and this is not money paid.</p>
+  <table><thead><tr><th>Supplier</th><th class="num">Deliveries</th><th class="num">Value received{% if currency %} ({{ currency }}){% endif %}</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td><a href="{% url 'supplier-detail' r.receipt__supplier_id %}">{{ r.receipt__supplier__name }}</a></td><td class="num">{{ r.receipts }}</td><td class="num">{{ r.value|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">Nothing received in this period.</td></tr>{% endfor %}
+  </tbody></table>
+{% else %}
+  <p class="muted">Forecasts made before each day, compared with sales on days the product stayed in stock, {{ data.start }} to {{ data.end }}.</p>
+  {% if data.compared %}
+    <p>Product-days compared: {{ data.compared }}. WAPE: {{ data.wape|floatformat:3|default_if_none:"not defined (no sales)" }}. Bias: {{ data.bias|floatformat:3 }}.</p>
+    <table><thead><tr><th>Product</th><th class="num">Days</th><th class="num">Sold</th><th class="num">Forecast</th><th class="num">Absolute error</th></tr></thead><tbody>
+    {% for r in data.rows %}<tr><td>{{ r.product.name }}</td><td class="num">{{ r.days }}</td><td class="num">{{ r.actual|floatformat:1 }}</td><td class="num">{{ r.forecast|floatformat:1 }}</td><td class="num">{{ r.error|floatformat:1 }}</td></tr>{% endfor %}
+    </tbody></table>
+  {% else %}<p>No stored forecast can be compared yet.</p>{% endif %}
+{% endif %}
+{% endblock %}
