@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not possible{% endblock %}
+{% block content %}
+<div class="page-head"><div>
+  <h1>{% if error.status == 403 %}Not allowed{% elif error.status == 404 %}Not found{% else %}Not possible{% endif %}</h1>
+  <p>{{ error.message }}</p>
+</div></div>
+<p><a class="button" href="{% url 'dashboard' %}">Back to home</a></p>
+{% endblock %}
