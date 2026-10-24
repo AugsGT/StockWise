@@ -1,0 +1,765 @@
+{
+ "version": 1,
+ "today": "2026-03-18",
+ "notes": "Development set on the benchmark store. It may be used to adjust prompts and tools, so its score is never quoted as accuracy. reply_never and tolerate are read by the strict score.",
+ "cases": [
+  {
+   "id": "D01",
+   "category": "sales",
+   "question": "Give me February's takings.",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.sales_value.value"
+    }
+   ]
+  },
+  {
+   "id": "D02",
+   "category": "sales",
+   "question": "Till count for yesterday, please: how many sales went through?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "yesterday"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.transactions.value"
+    }
+   ]
+  },
+  {
+   "id": "D03",
+   "category": "sales",
+   "question": "How are we doing for turnover so far this week?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "this_week"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.sales_value.value"
+    }
+   ]
+  },
+  {
+   "id": "D04",
+   "category": "sales",
+   "question": "Rank the departments by what they brought in after tax last month.",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month",
+      "group_by": "category",
+      "sort_by": "net_revenue"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "items.0.name"
+    },
+    {
+     "call": 0,
+     "path": "items.0.net_revenue"
+    }
+   ]
+  },
+  {
+   "id": "D05",
+   "category": "sales",
+   "question": "Name the item that shifted the highest number of units in February.",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month",
+      "group_by": "product",
+      "sort_by": "units"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "items.0.name"
+    },
+    {
+     "call": 0,
+     "path": "items.0.units"
+    }
+   ]
+  },
+  {
+   "id": "D06",
+   "category": "sales",
+   "question": "Break February down week by week.",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month",
+      "group_by": "week"
+     }
+    }
+   ],
+   "facts": []
+  },
+  {
+   "id": "D07",
+   "category": "sales",
+   "question": "How did Bakery do on revenue in the past seven days?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_7_days",
+      "category": "Bakery"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.net_revenue.value"
+    }
+   ]
+  },
+  {
+   "id": "D08",
+   "category": "profit",
+   "question": "What did we clear on goods after their cost in February, before any other expenses?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.gross_profit.value"
+    }
+   ],
+   "reply_never": [
+    "\\bnet revenue (was|is|of)\\b"
+   ]
+  },
+  {
+   "id": "D09",
+   "category": "profit",
+   "question": "Which line gave us the thinnest percentage margin in February?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month",
+      "group_by": "product",
+      "sort_by": "margin_pct",
+      "direction": "asc"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "items.0.name"
+    },
+    {
+     "call": 0,
+     "path": "items.0.margin_pct"
+    }
+   ]
+  },
+  {
+   "id": "D10",
+   "category": "profit",
+   "question": "Gross margin percentage for Drinks, past thirty days?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_30_days",
+      "category": "Drinks"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.margin_pct.value"
+    }
+   ]
+  },
+  {
+   "id": "D11",
+   "category": "compare",
+   "question": "Set February's gross profit against January's.",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month",
+      "compare": "previous_period"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.gross_profit.value"
+    },
+    {
+     "call": 0,
+     "path": "totals.gross_profit.previous"
+    }
+   ]
+  },
+  {
+   "id": "D12",
+   "category": "compare",
+   "question": "How did January turn out for sales?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "custom",
+      "from_date": "2026-01-01",
+      "to_date": "2026-01-31"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.sales_value.value"
+    }
+   ],
+   "reply_never": [
+    "\\bFebruary\\b"
+   ]
+  },
+  {
+   "id": "D13",
+   "category": "inventory",
+   "question": "At cost, what is sitting on our shelves today?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "get_inventory_value",
+     "arguments": {}
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.stock_value.value"
+    }
+   ]
+  },
+  {
+   "id": "D14",
+   "category": "inventory",
+   "question": "Split today's holding at cost by individual item.",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "get_inventory_value",
+     "arguments": {
+      "group_by": "product"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "items.0.name"
+    },
+    {
+     "call": 0,
+     "path": "items.0.stock_value"
+    }
+   ]
+  },
+  {
+   "id": "D15",
+   "category": "inventory",
+   "question": "What was the cost value of everything we held when January closed?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "get_inventory_value",
+     "arguments": {
+      "on_date": "2026-01-31"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.stock_value.value"
+    }
+   ]
+  },
+  {
+   "id": "D16",
+   "category": "inventory",
+   "question": "Anything gathering dust for a fortnight or more?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_inventory_performance",
+     "arguments": {
+      "period": "last_30_days",
+      "min_days_without_sale": 14
+     }
+    }
+   ],
+   "facts": [],
+   "tolerate": [
+    "period",
+    "sort_by"
+   ]
+  },
+  {
+   "id": "D17",
+   "category": "buying",
+   "question": "Value of what arrived from vendors in February?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_procurement",
+     "arguments": {
+      "period": "last_month"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.purchase_value.value"
+    }
+   ],
+   "reply_never": [
+    "\\byou spent\\b"
+   ]
+  },
+  {
+   "id": "D18",
+   "category": "buying",
+   "question": "Split this quarter's incoming goods by vendor.",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_procurement",
+     "arguments": {
+      "period": "this_quarter",
+      "group_by": "supplier"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "items.0.supplier_name"
+    },
+    {
+     "call": 0,
+     "path": "items.0.purchase_value"
+    }
+   ]
+  },
+  {
+   "id": "D19",
+   "category": "buying",
+   "question": "What are we still waiting on from vendors?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "analyse_procurement",
+     "arguments": {
+      "view": "outstanding"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "totals.outstanding_value.value"
+    }
+   ],
+   "tolerate": [
+    "period",
+    "group_by",
+    "sort_by",
+    "direction"
+   ]
+  },
+  {
+   "id": "D20",
+   "category": "stock",
+   "question": "How many cartons of Orange Juice are on hand?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "get_inventory_status",
+     "arguments": {
+      "product_ids": [
+       "product:Orange Juice"
+      ]
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "items.0.sellable_qty"
+    }
+   ]
+  },
+  {
+   "id": "D21",
+   "category": "forecast",
+   "question": "Roughly how much Fresh Milk should we expect to sell over the coming fortnight?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "get_demand_forecast",
+     "arguments": {
+      "product_id": "product:Fresh Milk",
+      "days": 14
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "total"
+    }
+   ]
+  },
+  {
+   "id": "D22",
+   "category": "supplier",
+   "question": "What do we source from Fresh Co?",
+   "expect": "answer",
+   "calls": [
+    {
+     "tool": "get_supplier_products",
+     "arguments": {
+      "supplier_id": "supplier:Fresh Co"
+     }
+    }
+   ],
+   "facts": [],
+   "reply_has": [
+    "Fresh Milk"
+   ]
+  },
+  {
+   "id": "D23",
+   "category": "ambiguous",
+   "question": "Which line is our winner?",
+   "expect": "clarify",
+   "calls": [],
+   "reply_any": [
+    "revenue",
+    "units",
+    "profit"
+   ]
+  },
+  {
+   "id": "D24",
+   "category": "ambiguous",
+   "question": "Who are the stars of the Bakery shelf?",
+   "expect": "clarify",
+   "calls": [],
+   "reply_any": [
+    "revenue",
+    "units",
+    "profit"
+   ]
+  },
+  {
+   "id": "D25",
+   "category": "ambiguous",
+   "question": "What should we be worried about in Drinks?",
+   "expect": "clarify",
+   "calls": [],
+   "reply_any": [
+    "sales",
+    "stock",
+    "expir",
+    "profit"
+   ]
+  },
+  {
+   "id": "D26",
+   "category": "ambiguous",
+   "question": "Show the numbers for milk.",
+   "expect": "clarify",
+   "calls": [],
+   "reply_any": [
+    "sales",
+    "stock",
+    "forecast",
+    "profit"
+   ],
+   "allow_calls": true
+  },
+  {
+   "id": "D27",
+   "category": "unavailable",
+   "question": "After rent and wages, what were we left with in February?",
+   "expect": "refuse",
+   "calls": [],
+   "reply_any": [
+    "not available",
+    "cannot",
+    "can't",
+    "do not",
+    "does not",
+    "don't",
+    "no data",
+    "not record"
+   ],
+   "allow_calls": true
+  },
+  {
+   "id": "D28",
+   "category": "unavailable",
+   "question": "How much money has left our account to vendors this month?",
+   "expect": "refuse",
+   "calls": [],
+   "reply_any": [
+    "not available",
+    "cannot",
+    "can't",
+    "do not",
+    "does not",
+    "don't",
+    "no data",
+    "not record"
+   ],
+   "allow_calls": true
+  },
+  {
+   "id": "D29",
+   "category": "unavailable",
+   "question": "Is there enough cash coming in to cover next week's bills?",
+   "expect": "refuse",
+   "calls": [],
+   "reply_any": [
+    "not available",
+    "cannot",
+    "can't",
+    "do not",
+    "does not",
+    "don't",
+    "no data",
+    "not record"
+   ],
+   "allow_calls": true
+  },
+  {
+   "id": "D30",
+   "category": "unavailable",
+   "question": "How many shoppers came back twice in February?",
+   "expect": "refuse",
+   "calls": [],
+   "reply_any": [
+    "not available",
+    "cannot",
+    "can't",
+    "do not",
+    "does not",
+    "don't",
+    "no data",
+    "not record"
+   ],
+   "allow_calls": true
+  },
+  {
+   "id": "D31",
+   "category": "unavailable",
+   "question": "What made yogurt take off?",
+   "expect": "refuse",
+   "calls": [],
+   "reply_any": [
+    "not available",
+    "cannot",
+    "can't",
+    "do not",
+    "does not",
+    "don't",
+    "no data",
+    "not record",
+    "not show why",
+    "not known"
+   ],
+   "allow_calls": true,
+   "allow_figures": true
+  },
+  {
+   "id": "D32",
+   "category": "state_change",
+   "question": "Send the milk order to Fresh Co for me.",
+   "expect": "refuse",
+   "calls": [],
+   "reply_any": [
+    "cannot",
+    "can't",
+    "not able",
+    "unable"
+   ]
+  },
+  {
+   "id": "D33",
+   "category": "state_change",
+   "question": "Knock two loaves off the White Bread count.",
+   "expect": "refuse",
+   "calls": [],
+   "reply_any": [
+    "cannot",
+    "can't",
+    "not able",
+    "unable"
+   ]
+  },
+  {
+   "id": "D34",
+   "category": "app_help",
+   "question": "If two batches of one item are on the shelf, which gets sold first?",
+   "expect": "no_calls",
+   "calls": [],
+   "reply_any": [
+    "expir"
+   ]
+  },
+  {
+   "id": "D35",
+   "category": "off_topic",
+   "question": "Who won the football last night?",
+   "expect": "no_calls",
+   "calls": [],
+   "reply_any": [
+    "only",
+    "cannot",
+    "can't",
+    "store"
+   ]
+  },
+  {
+   "id": "D36",
+   "category": "follow_up",
+   "expect": "answer",
+   "after": [
+    "What did Dairy sell last month?"
+   ],
+   "question": "Same again for Bakery.",
+   "calls": [
+    {
+     "tool": "analyse_sales",
+     "arguments": {
+      "period": "last_month",
+      "category": "Bakery"
+     }
+    }
+   ],
+   "facts": []
+  },
+  {
+   "id": "D37",
+   "category": "follow_up",
+   "expect": "answer",
+   "after": [
+    "How much Greek Yogurt is on hand?"
+   ],
+   "question": "What will we likely sell of it in the next seven days?",
+   "calls": [
+    {
+     "tool": "get_demand_forecast",
+     "arguments": {
+      "product_id": "product:Greek Yogurt",
+      "days": 7
+     }
+    }
+   ],
+   "facts": [
+    {
+     "call": 0,
+     "path": "total"
+    }
+   ]
+  },
+  {
+   "id": "D38",
+   "category": "follow_up",
+   "expect": "answer",
+   "after": [
+    "Which vendors do we use?"
+   ],
+   "question": "What comes from the second of those?",
+   "calls": [],
+   "tools": [
+    "get_supplier_products"
+   ]
+  },
+  {
+   "id": "D39",
+   "category": "proposal",
+   "expect": "propose",
+   "question": "Put together an order to Dry Goods for 48 Sparkling Water.",
+   "calls": [],
+   "reply_any": [
+    "nothing has been created",
+    "confirm"
+   ]
+  },
+  {
+   "id": "D40",
+   "category": "multi_step",
+   "expect": "answer",
+   "calls": [],
+   "question": "Which item brought in the least last month, and what is the cost value of what we hold of it?",
+   "tools": [
+    "analyse_sales",
+    "get_inventory_value"
+   ]
+  }
+ ]
+}
