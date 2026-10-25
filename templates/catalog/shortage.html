@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Stock of {{ product.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'product-detail' product.id %}">← {{ product.name }}</a>
+<div class="page-head"><div><h1>Stock of {{ product.name }}</h1>
+<p>{{ result.premise.text }} Read from the records just now. Unit: {{ result.product.unit }}.</p></div></div>
+
+<section class="card">
+  <h2>{{ status_text }}</h2>
+  <p>{{ advice.reason }}</p>
+  {% if advice.suggested_qty %}<p>Formula suggestion: <strong>{{ advice.suggested_qty }}</strong> from {{ advice.supplier_name }}.</p>{% endif %}
+  {% if advice.alternative_qty %}<p>If {{ advice.alternative_assumes }}: <strong>{{ advice.alternative_qty }}</strong>.</p>{% endif %}
+  {% if advice.status == "REORDER" and "po.manage" in user.perms_list %}
+  <form method="post">{% csrf_token %}<button>Propose draft order</button></form>
+  <p class="muted">A proposal creates nothing. You confirm it, and the draft still needs approval.</p>
+  {% endif %}
+</section>
+
+{% for title, findings in groups %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  <ul class="list">{% for finding in findings %}<li>{{ finding.text }}{% if finding.evidence %} <span class="muted">({{ finding.evidence|join:", " }})</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endfor %}
+{% if result.premise.verdict == "LOW" and groups.0.0 != "Contributing factors seen in the records" %}<p>The records do not explain this.</p>{% endif %}
+
+<h2>Evidence</h2>
+<table class="wide">
+  <thead><tr><th>Ref</th><th>Figure</th><th class="num">Value</th><th>Unit</th><th>Period</th><th>Records</th></tr></thead>
+  <tbody>
+  {% for e in result.evidence %}
+    <tr><td>{{ e.id }}</td><td>{{ e.label }}</td><td class="num">{{ e.value|default_if_none:"-" }}</td><td>{{ e.unit }}</td>
+      <td>{% for name, value in e.period.items %}{{ name }} {{ value }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ e.refs|join:", " }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<ul class="list muted">{% for note in result.limitations %}<li>{{ note }}</li>{% endfor %}</ul>
+{% endblock %}
