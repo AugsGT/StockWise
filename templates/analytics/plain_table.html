@@ -1,0 +1,4 @@
+<table>
+  <thead><tr>{% for c in table.columns %}<th{% if c.numeric %} class="num"{% endif %}>{{ c.label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in table.rows %}<tr>{% for cell in row %}<td{% if cell.numeric %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>

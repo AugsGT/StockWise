@@ -1,0 +1,39 @@
+<section class="result">
+  <h2>{{ s.title }} {% if s.status %}<span class="badge warn">{{ s.status }}</span>{% endif %}</h2>
+  {% if s.period %}<p class="muted">{{ s.period.from }} to {{ s.period.to }}{% if s.comparison %}, compared with {{ s.comparison.from }} to {{ s.comparison.to }}{% endif %}.{% if s.currency %} Amounts in {{ s.currency }}.{% endif %}</p>
+  {% else %}<p class="muted">As of {{ s.as_of }}.{% if s.currency %} Amounts in {{ s.currency }}.{% endif %}</p>{% endif %}
+  {% if s.synthetic %}<p class="message warning">These figures come from synthetic demonstration data.</p>{% endif %}
+
+  {% if s.empty %}
+    <p class="empty">Nothing is recorded for this period, so there is no figure to show. This does not mean zero.</p>
+  {% else %}
+    {% for line in s.observations %}<p>{{ line }}</p>{% endfor %}
+    <table>
+      <thead><tr><th>Total</th><th class="num">Value</th>{% if s.compared %}<th class="num">Earlier</th><th>Change</th>{% endif %}</tr></thead>
+      <tbody>{% for t in s.totals %}<tr><td>{{ t.label }}</td><td class="num">{{ t.value }}</td>{% if s.compared %}<td class="num">{% if t.compared %}{{ t.previous }}{% else %}-{% endif %}</td><td>{{ t.change }}</td>{% endif %}</tr>{% endfor %}</tbody>
+    </table>
+
+    {% if s.chart %}{% include "analytics/chart.html" with chart=s.chart %}{% endif %}
+
+    {% if s.table.rows %}
+    <table class="data">
+      <thead><tr>{% for c in s.table.columns %}<th{% if c.numeric %} class="num"{% endif %}>{{ c.label }}</th>{% endfor %}{% if s.table.more %}<th>Records</th>{% endif %}</tr></thead>
+      <tbody>{% for row in s.table.rows %}<tr>{% for cell in row.cells %}<td{% if cell.numeric %} class="num"{% endif %}>{% if cell.url %}<a href="{{ cell.url }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}{% if s.table.more %}<td>{% if row.more %}<a href="{{ row.more.url }}">{{ row.more.text }}</a>{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody>
+    </table>
+    {% if s.truncated %}<p class="muted">Showing {{ s.shown }} of {{ s.total_count }} rows.</p>{% endif %}
+    {% elif s.grouped and not s.distribution %}
+      <p class="muted">No rows match.</p>
+    {% endif %}
+
+    {% if s.by_status %}<h3>By order status</h3>{% include "analytics/plain_table.html" with table=s.by_status %}{% endif %}
+    {% if s.distribution %}<h3>Spread of sales</h3>{% include "analytics/plain_table.html" with table=s.distribution %}{% endif %}
+  {% endif %}
+
+  <details class="card">
+    <summary>How this was worked out</summary>
+    {% if s.definitions %}<dl class="totals">{% for name, text in s.definitions %}<dt>{{ name }}</dt><dd>{{ text }}</dd>{% endfor %}</dl>{% endif %}
+    {% if s.filters %}<p>Filters: {% for name, value in s.filters %}{{ name }} = {{ value }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+    <ul>{% for note in s.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+    <p class="muted">Read at {{ s.as_of }} ({{ s.timezone }}).</p>
+  </details>
+</section>

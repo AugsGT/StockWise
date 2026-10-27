@@ -1,0 +1,22 @@
+<figure class="chart">
+  <figcaption>{{ chart.title }}{% if chart.compared %} <span class="muted">(outline: earlier period)</span>{% endif %}</figcaption>
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ chart.title }}. The figures are in the table below.">
+  {% if chart.kind == "bars" %}
+    <line class="axis" x1="{{ chart.zero }}" y1="0" x2="{{ chart.zero }}" y2="{{ chart.height }}"/>
+    {% for m in chart.marks %}
+      <g><title>{{ m.tip }}</title>
+        <text class="label" x="{{ chart.label_x }}" y="{{ m.middle }}" text-anchor="end" dominant-baseline="middle">{{ m.label }}</text>
+        <rect class="bar" x="{{ m.x }}" y="{{ m.y }}" width="{{ m.width }}" height="17" rx="2"/>
+        <text class="value" x="{{ m.text_x }}" y="{{ m.middle }}" text-anchor="{{ m.anchor }}" dominant-baseline="middle">{{ m.text }}</text>
+      </g>
+      {% if m.earlier %}<rect class="earlier" x="{{ m.earlier.x }}" y="{{ m.earlier.y }}" width="{{ m.earlier.width }}" height="8" rx="2"><title>{{ m.earlier.tip }}</title></rect>{% endif %}
+    {% endfor %}
+  {% else %}
+    {% for t in chart.ticks %}<line class="grid" x1="{{ chart.left }}" y1="{{ t.y }}" x2="{{ chart.right }}" y2="{{ t.y }}"/><text class="label" x="{{ chart.left|add:-8 }}" y="{{ t.y }}" text-anchor="end" dominant-baseline="middle">{{ t.text }}</text>{% endfor %}
+    <polyline class="series" points="{{ chart.path }}"/>
+    {% for p in chart.points %}<g class="point"><title>{{ p.tip }}</title><circle class="hit" cx="{{ p.x }}" cy="{{ p.y }}" r="9"/><circle class="dot" cx="{{ p.x }}" cy="{{ p.y }}" r="4"/></g>{% endfor %}
+    <text class="label" x="{{ chart.left }}" y="{{ chart.axis_y }}">{{ chart.first }}</text>
+    <text class="label" x="{{ chart.right }}" y="{{ chart.axis_y }}" text-anchor="end">{{ chart.last }}</text>
+  {% endif %}
+  </svg>
+</figure>
