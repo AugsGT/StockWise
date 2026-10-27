@@ -1,0 +1,37 @@
+<section class="card">
+  <h2>{{ r.product.name }}: {{ r.advice_text }}</h2>
+  <p class="muted">{{ r.status_text }}. Question: “{{ r.question }}” Compared over {{ r.window_days }} days. As of {{ r.as_of|slice:":10" }}.</p>
+  <p><strong>{{ r.main_finding }}</strong></p>
+  <p>{{ r.recommendation.reason }}</p>
+  {% if r.recommendation.suggested_qty %}<p>Formula suggestion: <strong>{{ r.recommendation.suggested_qty }}</strong> {{ r.product.unit }} from {{ r.recommendation.supplier_name }}.</p>{% endif %}
+  {% if r.recommendation.alternative_qty %}<p>If {{ r.recommendation.alternative_assumes }}: <strong>{{ r.recommendation.alternative_qty }}</strong>.</p>{% endif %}
+
+  {% if r.supported %}<h3>Contributing factors seen in the records</h3>
+  <ul class="list">{% for f in r.supported %}<li>{{ f.text }}{% if f.evidence %} <span class="muted">({{ f.evidence|join:", " }})</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if r.contradicted %}<h3>Checked and not supported</h3>
+  <ul class="list">{% for f in r.contradicted %}<li>{{ f.text }}{% if f.evidence %} <span class="muted">({{ f.evidence|join:", " }})</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if r.missing %}<h3>Could not be checked</h3>
+  <ul class="list">{% for text in r.missing %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
+
+  <p class="muted">No action was taken.</p>
+  {% if r.recommendation.status == "REORDER" and "po.manage" in user.perms_list %}
+  <form method="post" action="{% url 'product-shortage' r.product.product_id %}">{% csrf_token %}<button>Propose draft order</button></form>
+  <p class="muted">The stock is read again first. A proposal creates nothing until you confirm it.</p>
+  {% endif %}
+
+  <h3>What was read</h3>
+  <ul class="list">{% for s in r.steps %}<li>{{ s.tool }}: {{ s.state }}. {{ s.why }}.</li>{% endfor %}</ul>
+
+  <h3>Evidence</h3>
+  <table class="wide">
+    <thead><tr><th>Ref</th><th>Figure</th><th class="num">Value</th><th>Unit</th><th>Period</th><th>Meaning</th></tr></thead>
+    <tbody>
+    {% for e in r.evidence %}
+      <tr><td>{{ e.id }}</td><td>{{ e.label }}{% if e.refs %} ({{ e.refs|join:", " }}){% endif %}</td><td class="num">{{ e.value|default_if_none:"-" }}</td><td>{{ e.unit }}</td>
+        <td>{% if e.period.from %}{{ e.period.from }} to {{ e.period.to }}{% elif e.period.days %}last {{ e.period.days }} days{% elif e.period.expected %}expected {{ e.period.expected }}{% endif %}</td>
+        <td>{{ e.definition }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <ul class="list muted">{% for note in r.limitations %}<li>{{ note }}</li>{% endfor %}</ul>
+</section>
