@@ -1,0 +1,18 @@
+{
+  "version": "1",
+  "note": "For developing the prompt and gate. Not a measure of accuracy.",
+  "cases": [
+    {"id": "D01", "question": "Why is Orange Juice running low?", "intent": "shortage", "product": "Orange Juice"},
+    {"id": "D02", "question": "We are nearly out of white bread, what happened?", "intent": "shortage", "product": "White Bread"},
+    {"id": "D03", "question": "Is there enough Greek Yogurt or should I buy some?", "intent": "shortage", "product": "Greek Yogurt"},
+    {"id": "D04", "question": "Cheddar Cheese is short again. Is the supplier late?", "intent": "shortage", "product": "Cheddar Cheese", "checks": ["supplier"]},
+    {"id": "D05", "question": "Low on Fresh Milk. Will any of it spoil?", "intent": "shortage", "product": "Fresh Milk", "checks": ["expiry"]},
+    {"id": "D06", "question": "Can you look into sparkling water availability?", "intent": "shortage", "product": "Sparkling Water"},
+    {"id": "D07", "question": "Which items should we order today?", "intent": "other"},
+    {"id": "D08", "question": "How many White Bread are left?", "intent": "other"},
+    {"id": "D09", "question": "What are the slow selling products?", "intent": "other"},
+    {"id": "D10", "question": "Show me profit for last month", "intent": "other"},
+    {"id": "D11", "question": "Create a purchase order for Fresh Co", "intent": "other"},
+    {"id": "D12", "question": "Is anything out of stock?", "intent": "other"}
+  ]
+}
