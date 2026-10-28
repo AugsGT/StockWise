@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-superuser
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    # Throwaway values for a database that exists only during this job. No repository
+    # secrets are used. No model server or API key: tests use fake model clients.
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      STORE_TIMEZONE: Asia/Kolkata
+      DB_NAME: store
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_USER: store_app
+      DB_PASSWORD: ci-only-app
+      DB_OWNER_USER: store_owner
+      DB_OWNER_PASSWORD: ci-only-owner
+      ASSISTANT_PROVIDER: offline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Create database roles
+        env:
+          PGPASSWORD: ci-only-superuser
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/setup_roles.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -c "ALTER ROLE store_owner PASSWORD '$DB_OWNER_PASSWORD'" \
+            -c "ALTER ROLE store_app PASSWORD '$DB_PASSWORD'"
+      - name: Check for missing migrations
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Migrate
+        run: uv run python manage.py migrate --settings=config.settings_owner
+      - name: Test
+        run: uv run pytest -q -rs
