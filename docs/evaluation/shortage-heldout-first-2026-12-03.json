@@ -1,0 +1,1821 @@
+{
+ "version": "1",
+ "provenance": {
+  "when": "2026-12-03T11:44:23.332593+00:00",
+  "commit": "1e5f5a7ac9cede1e96f8cbf6b90e45e98168f5aa",
+  "uncommitted_changes": true,
+  "source_hash": "bb621949ea52555b",
+  "questions": "investigation_heldout_v1.json",
+  "questions_hash": "26b89e7a486dccd6",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "context": 16384,
+  "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "ollama_version": "0.40.19"
+ },
+ "model": "qwen3.5:4b",
+ "runs": {
+  "patterns_only_1": {
+   "totals": {
+    "passed": "15 of 28",
+    "shortage_recognised_and_resolved": "2 of 15",
+    "other_questions_left_alone": "13 of 13",
+    "asked_checks_selected": "0 of 0",
+    "investigations_complete": "1 of 1"
+   },
+   "results": [
+    {
+     "id": "H01",
+     "question": "Why is Fresh Milk running low, and should we reorder?",
+     "intake": {
+      "name": "Fresh Milk",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H02",
+     "question": "We keep running short of Greek Yogurt. What's going on?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H03",
+     "question": "The Orange Juice shelf is nearly empty, can you look into it?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H04",
+     "question": "Do we need to buy more Cheddar Cheese?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H05",
+     "question": "Is it time to restock White Bread?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H06",
+     "question": "There's hardly any Sparkling Water left. Why?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H07",
+     "question": "Check whether Butter Croissant is going to run out soon",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H08",
+     "question": "Our supply of fresh milk looks thin. Did the supplier let us down?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H09",
+     "question": "Greek yogurt stock is low. Is any of it about to expire?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H10",
+     "question": "How long will our Orange Juice stock last, given expected demand?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H11",
+     "question": "Look into why we're almost out of cheddar cheese",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H12",
+     "question": "Would you order white bread today if you were me?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H13",
+     "question": "Something is wrong with Fresh Milk availability, investigate please",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H14",
+     "question": "Why do we have so little sparkling water?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H15",
+     "question": "Why is Mango Chutney running low?",
+     "intake": {
+      "name": "Mango Chutney",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H16",
+     "question": "What should I reorder?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H17",
+     "question": "Which products are low on stock?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H18",
+     "question": "What were sales last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H19",
+     "question": "How much Fresh Milk did we sell yesterday?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H20",
+     "question": "Which batches expire in the next 7 days?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H21",
+     "question": "Which suppliers are late with deliveries?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H22",
+     "question": "What is our stock worth right now?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H23",
+     "question": "How much Orange Juice is in stock?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H24",
+     "question": "Draft purchase orders",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H25",
+     "question": "Did revenue from Greek Yogurt go down this month?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H26",
+     "question": "What is the status of order PO-000001?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H27",
+     "question": "Show products that have not sold in 30 days",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H28",
+     "question": "Why did sales drop last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    }
+   ]
+  },
+  "patterns_and_model_1": {
+   "totals": {
+    "passed": "27 of 28",
+    "shortage_recognised_and_resolved": "14 of 15",
+    "other_questions_left_alone": "13 of 13",
+    "asked_checks_selected": "2 of 2",
+    "investigations_complete": "13 of 13"
+   },
+   "results": [
+    {
+     "id": "H01",
+     "question": "Why is Fresh Milk running low, and should we reorder?",
+     "intake": {
+      "name": "Fresh Milk",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H02",
+     "question": "We keep running short of Greek Yogurt. What's going on?",
+     "intake": {
+      "name": "Greek Yogurt",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 3.08,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Greek Yogurt\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H03",
+     "question": "The Orange Juice shelf is nearly empty, can you look into it?",
+     "intake": {
+      "name": "Orange Juice",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 3.0,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Orange Juice\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H04",
+     "question": "Do we need to buy more Cheddar Cheese?",
+     "intake": {
+      "name": "Cheddar Cheese",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.94,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Cheddar Cheese\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H05",
+     "question": "Is it time to restock White Bread?",
+     "intake": {
+      "name": "White Bread",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.94,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"White Bread\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H06",
+     "question": "There's hardly any Sparkling Water left. Why?",
+     "intake": {
+      "name": "Sparkling Water",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.98,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Sparkling Water\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H07",
+     "question": "Check whether Butter Croissant is going to run out soon",
+     "intake": {
+      "name": "Butter Croissant",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.98,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Butter Croissant\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H08",
+     "question": "Our supply of fresh milk looks thin. Did the supplier let us down?",
+     "intake": {
+      "name": "fresh milk",
+      "checks": [
+       "supplier"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.19,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"fresh milk\",\n  \"checks\": [\n    \"supplier\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": true,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_supplier_delivery_history"
+     ]
+    },
+    {
+     "id": "H09",
+     "question": "Greek yogurt stock is low. Is any of it about to expire?",
+     "intake": {
+      "name": "Greek yogurt",
+      "checks": [
+       "expiry"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.14,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Greek yogurt\",\n  \"checks\": [\n    \"expiry\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": true,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_expiry_risk"
+     ]
+    },
+    {
+     "id": "H10",
+     "question": "How long will our Orange Juice stock last, given expected demand?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H11",
+     "question": "Look into why we're almost out of cheddar cheese",
+     "intake": {
+      "name": "cheddar cheese",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 3.03,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"cheddar cheese\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H12",
+     "question": "Would you order white bread today if you were me?",
+     "intake": {
+      "name": "white bread",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.97,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"white bread\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H13",
+     "question": "Something is wrong with Fresh Milk availability, investigate please",
+     "intake": {
+      "name": "Fresh Milk",
+      "checks": [
+       "supplier"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.06,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Fresh Milk\",\n  \"checks\": [\n    \"supplier\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_supplier_delivery_history"
+     ]
+    },
+    {
+     "id": "H14",
+     "question": "Why do we have so little sparkling water?",
+     "intake": {
+      "name": "sparkling water",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.91,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"sparkling water\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H15",
+     "question": "Why is Mango Chutney running low?",
+     "intake": {
+      "name": "Mango Chutney",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H16",
+     "question": "What should I reorder?",
+     "intake": null,
+     "seconds": 2.86,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H17",
+     "question": "Which products are low on stock?",
+     "intake": null,
+     "seconds": 2.92,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"other\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H18",
+     "question": "What were sales last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H19",
+     "question": "How much Fresh Milk did we sell yesterday?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H20",
+     "question": "Which batches expire in the next 7 days?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H21",
+     "question": "Which suppliers are late with deliveries?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H22",
+     "question": "What is our stock worth right now?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H23",
+     "question": "How much Orange Juice is in stock?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H24",
+     "question": "Draft purchase orders",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H25",
+     "question": "Did revenue from Greek Yogurt go down this month?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H26",
+     "question": "What is the status of order PO-000001?",
+     "intake": null,
+     "seconds": 2.86,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"other\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H27",
+     "question": "Show products that have not sold in 30 days",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H28",
+     "question": "Why did sales drop last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    }
+   ]
+  },
+  "patterns_and_model_2": {
+   "totals": {
+    "passed": "27 of 28",
+    "shortage_recognised_and_resolved": "14 of 15",
+    "other_questions_left_alone": "13 of 13",
+    "asked_checks_selected": "2 of 2",
+    "investigations_complete": "13 of 13"
+   },
+   "results": [
+    {
+     "id": "H01",
+     "question": "Why is Fresh Milk running low, and should we reorder?",
+     "intake": {
+      "name": "Fresh Milk",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H02",
+     "question": "We keep running short of Greek Yogurt. What's going on?",
+     "intake": {
+      "name": "Greek Yogurt",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.91,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Greek Yogurt\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H03",
+     "question": "The Orange Juice shelf is nearly empty, can you look into it?",
+     "intake": {
+      "name": "Orange Juice",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.94,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Orange Juice\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H04",
+     "question": "Do we need to buy more Cheddar Cheese?",
+     "intake": {
+      "name": "Cheddar Cheese",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.98,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Cheddar Cheese\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H05",
+     "question": "Is it time to restock White Bread?",
+     "intake": {
+      "name": "White Bread",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.94,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"White Bread\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H06",
+     "question": "There's hardly any Sparkling Water left. Why?",
+     "intake": {
+      "name": "Sparkling Water",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 3.03,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Sparkling Water\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H07",
+     "question": "Check whether Butter Croissant is going to run out soon",
+     "intake": {
+      "name": "Butter Croissant",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.92,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Butter Croissant\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H08",
+     "question": "Our supply of fresh milk looks thin. Did the supplier let us down?",
+     "intake": {
+      "name": "fresh milk",
+      "checks": [
+       "supplier"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.12,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"fresh milk\",\n  \"checks\": [\n    \"supplier\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": true,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_supplier_delivery_history"
+     ]
+    },
+    {
+     "id": "H09",
+     "question": "Greek yogurt stock is low. Is any of it about to expire?",
+     "intake": {
+      "name": "Greek yogurt",
+      "checks": [
+       "expiry"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.11,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Greek yogurt\",\n  \"checks\": [\n    \"expiry\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": true,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_expiry_risk"
+     ]
+    },
+    {
+     "id": "H10",
+     "question": "How long will our Orange Juice stock last, given expected demand?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H11",
+     "question": "Look into why we're almost out of cheddar cheese",
+     "intake": {
+      "name": "cheddar cheese",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 3.02,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"cheddar cheese\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H12",
+     "question": "Would you order white bread today if you were me?",
+     "intake": {
+      "name": "white bread",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.97,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"white bread\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H13",
+     "question": "Something is wrong with Fresh Milk availability, investigate please",
+     "intake": {
+      "name": "Fresh Milk",
+      "checks": [
+       "supplier"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.05,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Fresh Milk\",\n  \"checks\": [\n    \"supplier\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_supplier_delivery_history"
+     ]
+    },
+    {
+     "id": "H14",
+     "question": "Why do we have so little sparkling water?",
+     "intake": {
+      "name": "sparkling water",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.91,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"sparkling water\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H15",
+     "question": "Why is Mango Chutney running low?",
+     "intake": {
+      "name": "Mango Chutney",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H16",
+     "question": "What should I reorder?",
+     "intake": null,
+     "seconds": 2.86,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H17",
+     "question": "Which products are low on stock?",
+     "intake": null,
+     "seconds": 2.94,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"other\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H18",
+     "question": "What were sales last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H19",
+     "question": "How much Fresh Milk did we sell yesterday?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H20",
+     "question": "Which batches expire in the next 7 days?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H21",
+     "question": "Which suppliers are late with deliveries?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H22",
+     "question": "What is our stock worth right now?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H23",
+     "question": "How much Orange Juice is in stock?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H24",
+     "question": "Draft purchase orders",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H25",
+     "question": "Did revenue from Greek Yogurt go down this month?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H26",
+     "question": "What is the status of order PO-000001?",
+     "intake": null,
+     "seconds": 2.86,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"other\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H27",
+     "question": "Show products that have not sold in 30 days",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H28",
+     "question": "Why did sales drop last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    }
+   ]
+  },
+  "patterns_and_model_3": {
+   "totals": {
+    "passed": "27 of 28",
+    "shortage_recognised_and_resolved": "14 of 15",
+    "other_questions_left_alone": "13 of 13",
+    "asked_checks_selected": "2 of 2",
+    "investigations_complete": "13 of 13"
+   },
+   "results": [
+    {
+     "id": "H01",
+     "question": "Why is Fresh Milk running low, and should we reorder?",
+     "intake": {
+      "name": "Fresh Milk",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H02",
+     "question": "We keep running short of Greek Yogurt. What's going on?",
+     "intake": {
+      "name": "Greek Yogurt",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 3.03,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Greek Yogurt\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H03",
+     "question": "The Orange Juice shelf is nearly empty, can you look into it?",
+     "intake": {
+      "name": "Orange Juice",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.92,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Orange Juice\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H04",
+     "question": "Do we need to buy more Cheddar Cheese?",
+     "intake": {
+      "name": "Cheddar Cheese",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.97,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Cheddar Cheese\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H05",
+     "question": "Is it time to restock White Bread?",
+     "intake": {
+      "name": "White Bread",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 3.0,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"White Bread\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H06",
+     "question": "There's hardly any Sparkling Water left. Why?",
+     "intake": {
+      "name": "Sparkling Water",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.89,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Sparkling Water\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H07",
+     "question": "Check whether Butter Croissant is going to run out soon",
+     "intake": {
+      "name": "Butter Croissant",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.95,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Butter Croissant\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H08",
+     "question": "Our supply of fresh milk looks thin. Did the supplier let us down?",
+     "intake": {
+      "name": "fresh milk",
+      "checks": [
+       "supplier"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.14,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"fresh milk\",\n  \"checks\": [\n    \"supplier\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": true,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_supplier_delivery_history"
+     ]
+    },
+    {
+     "id": "H09",
+     "question": "Greek yogurt stock is low. Is any of it about to expire?",
+     "intake": {
+      "name": "Greek yogurt",
+      "checks": [
+       "expiry"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.09,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Greek yogurt\",\n  \"checks\": [\n    \"expiry\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": true,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_expiry_risk"
+     ]
+    },
+    {
+     "id": "H10",
+     "question": "How long will our Orange Juice stock last, given expected demand?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": false
+    },
+    {
+     "id": "H11",
+     "question": "Look into why we're almost out of cheddar cheese",
+     "intake": {
+      "name": "cheddar cheese",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.99,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"cheddar cheese\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H12",
+     "question": "Would you order white bread today if you were me?",
+     "intake": {
+      "name": "white bread",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.94,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"white bread\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H13",
+     "question": "Something is wrong with Fresh Milk availability, investigate please",
+     "intake": {
+      "name": "Fresh Milk",
+      "checks": [
+       "supplier"
+      ],
+      "by": "model"
+     },
+     "seconds": 3.09,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"Fresh Milk\",\n  \"checks\": [\n    \"supplier\"\n  ]\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage",
+      "get_supplier_delivery_history"
+     ]
+    },
+    {
+     "id": "H14",
+     "question": "Why do we have so little sparkling water?",
+     "intake": {
+      "name": "sparkling water",
+      "checks": [],
+      "by": "model"
+     },
+     "seconds": 2.91,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"sparkling water\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": "COMPLETE",
+     "checks_ok": null,
+     "passed": true,
+     "tools": [
+      "investigate_shortage"
+     ]
+    },
+    {
+     "id": "H15",
+     "question": "Why is Mango Chutney running low?",
+     "intake": {
+      "name": "Mango Chutney",
+      "checks": [],
+      "by": "patterns"
+     },
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H16",
+     "question": "What should I reorder?",
+     "intake": null,
+     "seconds": 2.88,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"shortage\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H17",
+     "question": "Which products are low on stock?",
+     "intake": null,
+     "seconds": 2.94,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"other\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H18",
+     "question": "What were sales last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H19",
+     "question": "How much Fresh Milk did we sell yesterday?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H20",
+     "question": "Which batches expire in the next 7 days?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H21",
+     "question": "Which suppliers are late with deliveries?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H22",
+     "question": "What is our stock worth right now?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H23",
+     "question": "How much Orange Juice is in stock?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H24",
+     "question": "Draft purchase orders",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H25",
+     "question": "Did revenue from Greek Yogurt go down this month?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H26",
+     "question": "What is the status of order PO-000001?",
+     "intake": null,
+     "seconds": 2.98,
+     "trace": {
+      "intake_replies": [
+       {
+        "role": "assistant",
+        "content": "{\n  \"intent\": \"other\",\n  \"product\": \"\",\n  \"checks\": []\n}"
+       }
+      ]
+     },
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H27",
+     "question": "Show products that have not sold in 30 days",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    },
+    {
+     "id": "H28",
+     "question": "Why did sales drop last week?",
+     "intake": null,
+     "seconds": 0.0,
+     "trace": {},
+     "status": null,
+     "checks_ok": null,
+     "passed": true
+    }
+   ]
+  }
+ }
+}
