@@ -1,0 +1,42 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local output
+*.log
+/staticfiles/
+/reports/
+/data/
+/backups/
+*.dump
+
+# Editor and assistant settings
+.vscode/
+.idea/
+.claude/
+
+# Generated reports and ground truth
+/var/
+
+# Keys, local databases, datasets and model weights
+*.pem
+*.key
+*.sqlite3
+*.parquet
+*.gguf
+*.safetensors
+*.pkl
+
+# Operating system files
+Thumbs.db
+.DS_Store
