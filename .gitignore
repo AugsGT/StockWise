@@ -23,7 +23,6 @@ htmlcov/
 # Editor and assistant settings
 .vscode/
 .idea/
-.claude/
 
 # Generated reports and ground truth
 /var/
